@@ -1,0 +1,83 @@
+# Blueprint de Render: crea los 3 microservicios ABB en tu cuenta.
+# Render > New > Blueprint > elige este repositorio.
+# Los valores con "sync: false" los escribes tú en Render al crear el Blueprint.
+
+envVarGroups:
+  - name: nexo-abb-compartido
+    envVars:
+      # El mismo secreto para firmar y validar el JWT en los 3 servicios (lo genera Render)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: ZONA_HORARIA
+        value: America/Bogota
+
+services:
+  - type: web
+    name: nexo-abb-autenticacion
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: ABB-Microservices-srv-autenticacion
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - fromGroup: nexo-abb-compartido
+      - key: JWT_EXPIRES_IN
+        value: 2h
+      # Supabase: Connect > Session pooler (puerto 5432), esquema authentication
+      - key: DATABASE_URL
+        sync: false
+      # Expo Go con el túnel fijo (npm run tunnel en el frontend)
+      - key: APP_REDIRECT_URL
+        value: exps://kwshy94-dieguito_99-8081.exp.direct/--/auth
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: EMAILJS_SERVICE_ID
+        sync: false
+      - key: EMAILJS_TEMPLATE_ID
+        sync: false
+      - key: EMAILJS_PUBLIC_KEY
+        sync: false
+      - key: EMAILJS_PRIVATE_KEY
+        sync: false
+
+  - type: web
+    name: nexo-abb-gestion
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: ABB-Microservices-srv-gestion
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - fromGroup: nexo-abb-compartido
+      # Supabase: la misma base de datos, esquema personal_management
+      - key: DATABASE_URL
+        sync: false
+
+  - type: web
+    name: nexo-abb-reportes
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: ABB-Microservices-srv-reportes
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - fromGroup: nexo-abb-compartido
+      # Si Render le pone otro nombre a srv-gestion, cambia esta dirección
+      - key: GESTION_URL
+        value: https://nexo-abb-gestion.onrender.com
+      - key: GESTION_TIMEOUT_MS
+        value: "60000"
+      - key: GESTION_REINTENTOS
+        value: "2"
