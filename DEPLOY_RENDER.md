@@ -1,12 +1,18 @@
-# Desplegar los 3 microservicios ABB en tu cuenta de Render
+# Desplegar el backend en tu cuenta de Render
 
 `render.yaml` crea `nexo-abb-autenticacion`, `nexo-abb-gestion` y `nexo-abb-reportes` (plan Free, Oregon).
-El `JWT_SECRET` lo genera Render y lo comparten los 3 servicios (grupo `nexo-abb-compartido`).
+Render genera el `JWT_SECRET` y lo comparten los 3 servicios (grupo `nexo-abb-compartido`).
+
+## 0. Base de datos
+
+Se usa la misma base de Supabase (esquemas `authentication` y `personal_management`), así se conservan
+las cuentas y las personas que ya existen. Si la base es nueva, corre `schema.sql` en Supabase → SQL Editor
+(es idempotente: no borra nada si las tablas ya existen).
 
 ## 1. Subir el código a GitHub
 
-1. En GitHub: **New repository** → nombre `nexo-abb-backend` → **Private** → sin README → **Create**.
-2. En esta carpeta (`D:\Project_Final\backend`), con la URL que te da GitHub:
+1. En GitHub: **New repository** → `nexo-abb-backend` → **Private** → sin README → **Create**.
+2. En `D:\Project_Final\backend`:
 
 ```powershell
 git remote add origin https://github.com/<tu-usuario>/nexo-abb-backend.git
@@ -15,9 +21,7 @@ git push -u origin main
 
 ## 2. Crear el Blueprint
 
-Render → **New** → **Blueprint** → conecta GitHub → elige `nexo-abb-backend` → Render lee `render.yaml`.
-
-Te pedirá los valores secretos (cópialos de `abb-srv-*` → Environment en la otra cuenta):
+Render → **New** → **Blueprint** → conecta GitHub → elige `nexo-abb-backend`. Render te pedirá:
 
 | Servicio | Variable | De dónde sale |
 |---|---|---|
@@ -28,8 +32,7 @@ Te pedirá los valores secretos (cópialos de `abb-srv-*` → Environment en la 
 
 Pulsa **Apply** y espera a que los 3 queden en **Live**.
 
-> Si Render no pudo usar el nombre `nexo-abb-gestion` y le puso otra dirección, cambia `GESTION_URL`
-> en `nexo-abb-reportes` → Environment.
+> Si Render no pudo usar el nombre `nexo-abb-gestion`, cambia `GESTION_URL` en `nexo-abb-reportes` → Environment.
 
 ## 3. Google Cloud Console
 
@@ -49,10 +52,8 @@ EXPO_PUBLIC_GESTION_URL=https://nexo-abb-gestion.onrender.com/api/
 EXPO_PUBLIC_REPORTES_URL=https://nexo-abb-reportes.onrender.com/api/
 ```
 
-Reinicia con `npm run tunnel -- -c`.
-
-`APP_REDIRECT_URL` ya viene en el Blueprint con el túnel fijo:
-`exps://kwshy94-dieguito_99-8081.exp.direct/--/auth`.
+Reinicia con `npm run tunnel -- -c`. `APP_REDIRECT_URL` ya viene en el Blueprint con el túnel fijo
+(`exps://kwshy94-dieguito_99-8081.exp.direct/--/auth`).
 
 ## Comprobar
 

@@ -1,4 +1,4 @@
-# Blueprint de Render: crea los 3 microservicios ABB en tu cuenta.
+# Blueprint de Render: crea los 3 microservicios en tu cuenta.
 # Render > New > Blueprint > elige este repositorio.
 # Los valores con "sync: false" los escribes tú en Render al crear el Blueprint.
 
@@ -21,8 +21,8 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: ABB-Microservices-srv-autenticacion
-    buildCommand: npm ci
+    rootDir: srv-autenticacion
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
     envVars:
@@ -53,8 +53,8 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: ABB-Microservices-srv-gestion
-    buildCommand: npm ci
+    rootDir: srv-gestion
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
     envVars:
@@ -68,8 +68,8 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: ABB-Microservices-srv-reportes
-    buildCommand: npm ci
+    rootDir: srv-reportes
+    buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
     envVars:
