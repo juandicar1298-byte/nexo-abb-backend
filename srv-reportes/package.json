@@ -1,7 +1,7 @@
 {
   "name": "srv-reportes",
-  "version": "2.0.0",
-  "description": "Reportes: genera el PDF de todo el personal consultando srv-gestion por HTTPS.",
+  "version": "3.0.0",
+  "description": "Reportes: PDF de todo el personal con los datos de srv-gestion.",
   "main": "src/index.js",
   "private": true,
   "scripts": {
@@ -12,10 +12,10 @@
     "node": ">=20.12.0"
   },
   "dependencies": {
-    "cors": "^2.8.6",
-    "dotenv": "^16.6.1",
-    "express": "^4.22.3",
-    "jsonwebtoken": "^9.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
     "pdfkit": "^0.21.0"
   }
 }

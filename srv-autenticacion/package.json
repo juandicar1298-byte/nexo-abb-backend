@@ -1,7 +1,7 @@
 {
   "name": "srv-autenticacion",
-  "version": "2.0.0",
-  "description": "Autenticación: registro con verificación por correo, login con correo, Google y Facebook (OAuth 2.0) y emisión de JWT.",
+  "version": "3.0.0",
+  "description": "Autenticación: registro con código por correo, login, Google y Facebook (OAuth 2.0) y JWT.",
   "main": "src/index.js",
   "private": true,
   "scripts": {
@@ -12,11 +12,10 @@
     "node": ">=20.12.0"
   },
   "dependencies": {
-    "@emailjs/nodejs": "^5.0.2",
-    "cors": "^2.8.6",
-    "dotenv": "^16.6.1",
-    "express": "^4.22.3",
-    "jsonwebtoken": "^9.0.3",
-    "postgres": "^3.4.10"
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "postgres": "^3.4.5"
   }
 }

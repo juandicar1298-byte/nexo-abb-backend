@@ -30,7 +30,10 @@ Render → **New** → **Blueprint** → conecta GitHub → elige `nexo-abb-back
 | autenticacion | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud → APIs y servicios → Credenciales |
 | autenticacion | `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` | Panel de EmailJS |
 
-Pulsa **Apply** y espera a que los 3 queden en **Live**.
+Pulsa **Deploy Blueprint** y espera a que los 3 queden en **Live**.
+
+> EmailJS: en **Account → Security** activa *Allow EmailJS API for non-browser applications*;
+> sin eso EmailJS rechaza los envíos que hace el servidor.
 
 > Si Render no pudo usar el nombre `nexo-abb-gestion`, cambia `GESTION_URL` en `nexo-abb-reportes` → Environment.
 
