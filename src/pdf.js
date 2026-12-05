@@ -2,118 +2,127 @@
 
 const PDFDocument = require('pdfkit');
 
-const COLOR = { tinta: '#111214', texto: '#16181D', suave: '#6B7079', borde: '#E3E5E9', fondo: '#F4F5F7', acento: '#2F5BEA' };
-const MARGEN = 48;
+const C = { oscuro: '#15171C', texto: '#22252B', gris: '#6E737D', linea: '#E2E4E8', fondo: '#F3F4F6', azul: '#2F5BEA', verde: '#1E8E5A', rojo: '#C2412D' };
+const M = 50; // margen
 
-const texto = (v, porDefecto = 'Sin dato') => (typeof v === 'string' && v.trim() ? v.trim() : porDefecto);
-
-function fechaCorta(iso) {
+const limpio = (v, porDefecto = 'Sin dato') => (typeof v === 'string' && v.trim() ? v.trim() : porDefecto);
+const fechaLarga = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
   return m ? `${m[3]}/${m[2]}/${m[1]}` : 'Sin dato';
-}
+};
 
-/** Normaliza lo que llega de srv-gestion para que un dato raro no rompa el PDF. */
-function normalizar(p) {
+/** Deja lista cada persona aunque srv-gestion mande un dato raro. */
+function preparar(p) {
+  const nombre = limpio(p?.nombreCompleto, '') || [p?.nombre, p?.apellido].map((x) => limpio(x, '')).filter(Boolean).join(' ');
   return {
-    nombre: texto(p?.nombreCompleto, '') || [p?.nombre, p?.apellido].filter((x) => texto(x, '')).join(' ') || 'Sin nombre',
-    fechaNacimiento: fechaCorta(p?.fechaNacimiento),
+    nombre: nombre || 'Sin nombre',
+    nacimiento: fechaLarga(p?.fechaNacimiento),
     edad: Number.isInteger(p?.edad) ? `${p.edad} años` : 'Sin dato',
-    ciudad: texto(p?.ciudad),
+    ciudad: limpio(p?.ciudad),
     telefonos: (Array.isArray(p?.telefonos) ? p.telefonos : []).map((t) => ({
-      numero: texto(t?.numero), tipo: texto(t?.tipo), activo: t?.activo === true,
+      numero: limpio(String(t?.numero ?? '')), tipo: limpio(t?.tipo), activo: t?.activo === true,
     })),
-    perfiles: (Array.isArray(p?.perfilesSociales) ? p.perfilesSociales : []).map((x) => ({
-      red: texto(x?.redSocial), url: texto(x?.urlPerfil),
+    perfiles: (Array.isArray(p?.perfilesSociales) ? p.perfilesSociales : []).map((s) => ({
+      red: limpio(s?.redSocial), url: limpio(s?.urlPerfil),
     })),
   };
 }
 
 /**
- * Genera el PDF del personal: encabezado, resumen y una ficha por persona
- * con sus teléfonos y perfiles sociales. Devuelve un Buffer.
+ * PDF del personal: encabezado, tres cifras de resumen y una ficha por persona.
+ * Devuelve un Buffer.
  */
-function generarPdf({ titulo, generadoEn, zonaHoraria, solicitante, personas }) {
+function crearPdf({ titulo, generado, zona, solicitante, personas }) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: MARGEN, bufferPages: true, info: { Title: titulo, Author: 'srv-reportes' } });
-    const partes = [];
-    doc.on('data', (p) => partes.push(p));
-    doc.on('end', () => resolve(Buffer.concat(partes)));
+    const doc = new PDFDocument({ size: 'A4', margin: M, bufferPages: true, info: { Title: titulo, Author: 'srv-reportes' } });
+    const trozos = [];
+    doc.on('data', (t) => trozos.push(t));
+    doc.on('end', () => resolve(Buffer.concat(trozos)));
     doc.on('error', reject);
 
-    const lista = personas.map(normalizar);
-    const ancho = doc.page.width - MARGEN * 2;
-    const limite = () => doc.page.height - MARGEN - 30;
-    const asegurar = (alto) => { if (doc.y + alto > limite()) doc.addPage(); };
+    const lista = personas.map(preparar);
+    const ancho = doc.page.width - M * 2;
+    const espacio = (alto) => {
+      if (doc.y + alto > doc.page.height - M - 20) doc.addPage();
+    };
 
     // Encabezado
-    doc.rect(0, 0, doc.page.width, 110).fill(COLOR.tinta);
-    doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(20).text(titulo, MARGEN, 36, { width: ancho });
-    doc.font('Helvetica').fontSize(10).fillColor('#C9CCD2')
-      .text(`Generado: ${generadoEn} (${zonaHoraria})   ·   Solicitado por: ${solicitante}`, MARGEN, 66, { width: ancho });
+    doc.rect(0, 0, doc.page.width, 104).fill(C.oscuro);
+    doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(21).text(titulo, M, 34, { width: ancho });
+    doc.fillColor('#B9BDC6').font('Helvetica').fontSize(9.5)
+      .text(`Generado el ${generado} (${zona})  ·  Solicitado por ${solicitante}`, M, 66, { width: ancho });
 
     // Resumen
-    const conTelefono = lista.filter((p) => p.telefonos.some((t) => t.activo)).length;
-    const totalPerfiles = lista.reduce((n, p) => n + p.perfiles.length, 0);
-    const resumen = [['Personas', lista.length], ['Con teléfono activo', conTelefono], ['Perfiles sociales', totalPerfiles]];
-    const anchoCaja = (ancho - 20) / 3;
-    resumen.forEach(([etiqueta, valor], i) => {
-      const x = MARGEN + i * (anchoCaja + 10);
-      doc.roundedRect(x, 130, anchoCaja, 58, 10).fill(COLOR.fondo);
-      doc.fillColor(COLOR.tinta).font('Helvetica-Bold').fontSize(20).text(String(valor), x + 14, 140, { width: anchoCaja - 28 });
-      doc.fillColor(COLOR.suave).font('Helvetica').fontSize(9).text(etiqueta, x + 14, 166, { width: anchoCaja - 28 });
+    const cifras = [
+      ['Personas', lista.length],
+      ['Con teléfono activo', lista.filter((p) => p.telefonos.some((t) => t.activo)).length],
+      ['Perfiles sociales', lista.reduce((n, p) => n + p.perfiles.length, 0)],
+    ];
+    const caja = (ancho - 24) / 3;
+    cifras.forEach(([etiqueta, valor], i) => {
+      const x = M + i * (caja + 12);
+      doc.roundedRect(x, 124, caja, 60, 8).fill(C.fondo);
+      doc.fillColor(C.oscuro).font('Helvetica-Bold').fontSize(22).text(String(valor), x + 14, 134, { width: caja - 28 });
+      doc.fillColor(C.gris).font('Helvetica').fontSize(9).text(etiqueta, x + 14, 162, { width: caja - 28 });
     });
-    doc.y = 212;
+    doc.x = M;
+    doc.y = 206;
 
-    if (lista.length === 0) {
-      doc.fillColor(COLOR.suave).font('Helvetica').fontSize(12).text('No hay personas registradas.', MARGEN, doc.y, { width: ancho, align: 'center' });
+    if (!lista.length) {
+      doc.fillColor(C.gris).font('Helvetica').fontSize(12).text('No hay personas registradas.', M, doc.y + 20, { width: ancho, align: 'center' });
     }
 
-    // Una ficha por persona
+    // Fichas
+    const sangria = M + 26;
     lista.forEach((p, i) => {
-      const alto = 70 + Math.max(p.telefonos.length, 1) * 14 + Math.max(p.perfiles.length, 1) * 14;
-      asegurar(Math.min(alto, 260));
-      const y0 = doc.y;
-      doc.fillColor(COLOR.acento).font('Helvetica-Bold').fontSize(9).text(String(i + 1).padStart(2, '0'), MARGEN, y0);
-      doc.fillColor(COLOR.texto).font('Helvetica-Bold').fontSize(13).text(p.nombre, MARGEN + 24, y0 - 2, { width: ancho - 24 });
-      doc.fillColor(COLOR.suave).font('Helvetica').fontSize(9)
-        .text(`Nacimiento: ${p.fechaNacimiento}   ·   Edad: ${p.edad}   ·   Ciudad: ${p.ciudad}`, MARGEN + 24, doc.y + 2, { width: ancho - 24 });
+      espacio(90);
+      const y = doc.y;
+      doc.circle(M + 9, y + 7, 9).fill(C.azul);
+      doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(8).text(String(i + 1), M, y + 3.5, { width: 18, align: 'center' });
+      doc.fillColor(C.texto).font('Helvetica-Bold').fontSize(13).text(p.nombre, sangria, y, { width: ancho - 26 });
+      doc.fillColor(C.gris).font('Helvetica').fontSize(9)
+        .text(`Nacimiento: ${p.nacimiento}   ·   Edad: ${p.edad}   ·   Ciudad: ${p.ciudad}`, sangria, doc.y + 2, { width: ancho - 26 });
 
-      doc.moveDown(0.6);
-      doc.fillColor(COLOR.tinta).font('Helvetica-Bold').fontSize(9).text('Teléfonos', MARGEN + 24);
-      doc.font('Helvetica').fontSize(9).fillColor(COLOR.texto);
-      if (!p.telefonos.length) doc.fillColor(COLOR.suave).text('Sin teléfonos registrados', MARGEN + 36);
+      doc.moveDown(0.7);
+      doc.fillColor(C.oscuro).font('Helvetica-Bold').fontSize(9).text('TELÉFONOS', sangria, doc.y, { characterSpacing: 0.6 });
+      doc.moveDown(0.2);
+      if (!p.telefonos.length) doc.fillColor(C.gris).font('Helvetica').fontSize(9).text('Sin teléfonos registrados', sangria + 10);
       p.telefonos.forEach((t) => {
-        asegurar(14);
-        doc.fillColor(COLOR.texto).text(`${t.numero}  ·  ${t.tipo}  ·  ${t.activo ? 'Activo' : 'Inactivo'}`, MARGEN + 36, doc.y, { width: ancho - 36 });
+        espacio(14);
+        doc.font('Helvetica').fontSize(9).fillColor(C.texto)
+          .text(`${t.numero}   ${t.tipo}   `, sangria + 10, doc.y, { continued: true })
+          .fillColor(t.activo ? C.verde : C.rojo).text(t.activo ? 'Activo' : 'Inactivo');
       });
 
-      doc.moveDown(0.4);
-      doc.fillColor(COLOR.tinta).font('Helvetica-Bold').fontSize(9).text('Perfiles sociales', MARGEN + 24);
-      doc.font('Helvetica').fontSize(9);
-      if (!p.perfiles.length) doc.fillColor(COLOR.suave).text('Sin perfiles registrados', MARGEN + 36);
-      p.perfiles.forEach((x) => {
-        asegurar(14);
-        doc.fillColor(COLOR.texto).text(`${x.red}: `, MARGEN + 36, doc.y, { continued: true, width: ancho - 36 })
-          .fillColor(COLOR.acento).text(x.url, { link: /^https?:\/\//.test(x.url) ? x.url : undefined, underline: false });
+      doc.moveDown(0.5);
+      espacio(28);
+      doc.fillColor(C.oscuro).font('Helvetica-Bold').fontSize(9).text('PERFILES SOCIALES', sangria, doc.y, { characterSpacing: 0.6 });
+      doc.moveDown(0.2);
+      if (!p.perfiles.length) doc.fillColor(C.gris).font('Helvetica').fontSize(9).text('Sin perfiles registrados', sangria + 10);
+      p.perfiles.forEach((s) => {
+        espacio(14);
+        const enlace = /^https?:\/\//i.test(s.url) ? s.url : null;
+        doc.font('Helvetica').fontSize(9).fillColor(C.texto)
+          .text(`${s.red}: `, sangria + 10, doc.y, { continued: true, width: ancho - 36 })
+          .fillColor(C.azul).text(s.url, { link: enlace, underline: false });
       });
 
-      doc.moveDown(0.8);
-      asegurar(10);
-      doc.moveTo(MARGEN, doc.y).lineTo(MARGEN + ancho, doc.y).lineWidth(0.6).strokeColor(COLOR.borde).stroke();
-      doc.moveDown(0.8);
+      doc.moveDown(0.9);
+      espacio(12);
+      doc.moveTo(M, doc.y).lineTo(M + ancho, doc.y).lineWidth(0.6).strokeColor(C.linea).stroke();
+      doc.moveDown(0.9);
     });
 
-    // Pie con número de página
-    const rango = doc.bufferedPageRange();
-    for (let i = rango.start; i < rango.start + rango.count; i += 1) {
+    // Pie de página: sin margen inferior para que el texto no abra una página vacía
+    const { start, count } = doc.bufferedPageRange();
+    for (let i = start; i < start + count; i += 1) {
       doc.switchToPage(i);
-      // Sin margen inferior para que el pie no cree una página nueva
       doc.page.margins.bottom = 0;
-      doc.fillColor(COLOR.suave).font('Helvetica').fontSize(8)
-        .text(`Página ${i + 1} de ${rango.count}`, MARGEN, doc.page.height - MARGEN, { width: ancho, align: 'right', lineBreak: false });
+      doc.fillColor(C.gris).font('Helvetica').fontSize(8)
+        .text(`Página ${i + 1} de ${count}`, M, doc.page.height - 34, { width: ancho, align: 'right', lineBreak: false });
     }
     doc.end();
   });
 }
 
-module.exports = { generarPdf };
+module.exports = { crearPdf };
