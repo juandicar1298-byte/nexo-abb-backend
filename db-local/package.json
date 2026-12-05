@@ -1,0 +1,12 @@
+{
+  "name": "db-local",
+  "private": true,
+  "description": "Postgres de prueba en tu PC (PGlite) con el esquema del proyecto. Solo para desarrollo.",
+  "scripts": {
+    "start": "node servidor.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-socket": "^0.3.1"
+  }
+}

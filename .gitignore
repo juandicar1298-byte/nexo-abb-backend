@@ -6,3 +6,7 @@ node_modules/
 .DS_Store
 # La app móvil anterior no se despliega en Render
 ABB-Microservices-app-movil/
+
+# Base de prueba local
+db-local/node_modules/
+db-local/datos*/

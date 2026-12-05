@@ -13,7 +13,14 @@ const configurado = () => Object.values(config.emailjs).every(Boolean);
  * En EmailJS > Account > Security debe estar activo "Allow EmailJS API for non-browser applications".
  */
 async function enviarCodigo({ correo, nombre, codigo, minutos }) {
-  if (!configurado()) throw http.noDisponible('El envío de correos no está configurado en el servidor');
+  if (!configurado()) {
+    // En tu PC (sin NODE_ENV=production) el código se muestra en la consola para poder probar
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[correo] (modo local, sin EmailJS) código para ${correo}: ${codigo} · vence en ${minutos} min`);
+      return;
+    }
+    throw http.noDisponible('El envío de correos no está configurado en el servidor');
+  }
   const { serviceId, templateId, publicKey, privateKey } = config.emailjs;
   let respuesta;
   try {
