@@ -9,6 +9,10 @@ Se usa la misma base de Supabase (esquemas `authentication` y `personal_manageme
 las cuentas y las personas que ya existen. Si la base es nueva, corre `schema.sql` en Supabase → SQL Editor
 (es idempotente: no borra nada si las tablas ya existen).
 
+Si la base la creó la versión anterior del backend (columnas `creada_en`, `nombres`, `telefono.activo`,
+tablas `oauth_state` y `codigo_oauth`), corre **una sola vez** `migraciones/001_alinear_supabase.sql`:
+renombra lo necesario sin perder datos. Las contraseñas bcrypt de esa versión siguen sirviendo para entrar.
+
 ## 1. Subir el código a GitHub
 
 1. En GitHub: **New repository** → `nexo-abb-backend` → **Private** → sin README → **Create**.
@@ -32,7 +36,7 @@ Render → **New** → **Blueprint** → conecta GitHub → elige `nexo-abb-back
 
 Pulsa **Deploy Blueprint** y espera a que los 3 queden en **Live**.
 
-> EmailJS: en **Account → Security** activa *Allow EmailJS API for non-browser applications*;
+> EmailJS: en **Account → Security → API Settings** elige *Server-side* (o *Hybrid*) y guarda;
 > sin eso EmailJS rechaza los envíos que hace el servidor.
 
 > Si Render no pudo usar el nombre `nexo-abb-gestion`, cambia `GESTION_URL` en `nexo-abb-reportes` → Environment.

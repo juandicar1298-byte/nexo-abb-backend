@@ -10,7 +10,7 @@ const configurado = () => Object.values(config.emailjs).every(Boolean);
 /**
  * Envía el código de verificación con la API REST de EmailJS.
  * La plantilla de EmailJS usa: to_email, to_name, codigo, minutos y app_nombre.
- * En EmailJS > Account > Security debe estar activo "Allow EmailJS API for non-browser applications".
+ * En EmailJS > Account > Security > API Settings debe estar elegido "Server-side" (o "Hybrid").
  */
 async function enviarCodigo({ correo, nombre, codigo, minutos }) {
   if (!configurado()) {
