@@ -1,8 +1,8 @@
 'use strict';
 
 const jwt = require('jsonwebtoken');
-const config = require('./config');
-const { http } = require('./errores');
+const config = require('../config/config');
+const { http } = require('../utils/errores');
 
 /** Middleware: exige el JWT que firma srv-autenticacion (Authorization: Bearer <token>). */
 function conToken(req, res, next) {
