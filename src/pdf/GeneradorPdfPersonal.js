@@ -5,42 +5,21 @@ const PDFDocument = require('pdfkit');
 const C = { oscuro: '#15171C', texto: '#22252B', gris: '#6E737D', linea: '#E2E4E8', fondo: '#F3F4F6', azul: '#2F5BEA', verde: '#1E8E5A', rojo: '#C2412D' };
 const M = 50; // margen
 
-const limpio = (v, porDefecto = 'Sin dato') => (typeof v === 'string' && v.trim() ? v.trim() : porDefecto);
-const fechaLarga = (iso) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : 'Sin dato';
-};
-
-/** Deja lista cada persona aunque srv-gestion mande un dato raro. */
-function preparar(p) {
-  const nombre = limpio(p?.nombreCompleto, '') || [p?.nombre, p?.apellido].map((x) => limpio(x, '')).filter(Boolean).join(' ');
-  return {
-    nombre: nombre || 'Sin nombre',
-    nacimiento: fechaLarga(p?.fechaNacimiento),
-    edad: Number.isInteger(p?.edad) ? `${p.edad} años` : 'Sin dato',
-    ciudad: limpio(p?.ciudad),
-    telefonos: (Array.isArray(p?.telefonos) ? p.telefonos : []).map((t) => ({
-      numero: limpio(String(t?.numero ?? '')), tipo: limpio(t?.tipo), activo: t?.activo === true,
-    })),
-    perfiles: (Array.isArray(p?.perfilesSociales) ? p.perfilesSociales : []).map((s) => ({
-      red: limpio(s?.redSocial), url: limpio(s?.urlPerfil),
-    })),
-  };
-}
-
 /**
- * PDF del personal: encabezado, tres cifras de resumen y una ficha por persona.
- * Devuelve un Buffer.
+ * Dibuja el PDF del personal con pdfkit: encabezado (título, fecha y hora, cuenta que lo pidió),
+ * resumen con el total, una ficha por persona y 'Página X de Y'. Recibe objetos FichaPersona.
+ * Devuelve un Buffer; si pdfkit falla, la promesa se rechaza (nunca un PDF a medias).
  */
-function crearPdf({ titulo, generado, zona, solicitante, personas }) {
+function crearPdf({ titulo, generado, zona, solicitante, fichas }) {
   return new Promise((resolve, reject) => {
+    try {
     const doc = new PDFDocument({ size: 'A4', margin: M, bufferPages: true, info: { Title: titulo, Author: 'srv-reportes' } });
     const trozos = [];
     doc.on('data', (t) => trozos.push(t));
     doc.on('end', () => resolve(Buffer.concat(trozos)));
     doc.on('error', reject);
 
-    const lista = personas.map(preparar);
+    const lista = fichas;
     const ancho = doc.page.width - M * 2;
     const espacio = (alto) => {
       if (doc.y + alto > doc.page.height - M - 20) doc.addPage();
@@ -54,8 +33,8 @@ function crearPdf({ titulo, generado, zona, solicitante, personas }) {
 
     // Resumen
     const cifras = [
-      ['Personas', lista.length],
-      ['Con teléfono activo', lista.filter((p) => p.telefonos.some((t) => t.activo)).length],
+      ['Total de personas', lista.length],
+      ['Con teléfono activo', lista.filter((p) => p.tieneTelefonoActivo).length],
       ['Perfiles sociales', lista.reduce((n, p) => n + p.perfiles.length, 0)],
     ];
     const caja = (ancho - 24) / 3;
@@ -86,7 +65,7 @@ function crearPdf({ titulo, generado, zona, solicitante, personas }) {
       doc.moveDown(0.7);
       doc.fillColor(C.oscuro).font('Helvetica-Bold').fontSize(9).text('TELÉFONOS', sangria, doc.y, { characterSpacing: 0.6 });
       doc.moveDown(0.2);
-      if (!p.telefonos.length) doc.fillColor(C.gris).font('Helvetica').fontSize(9).text('Sin teléfonos registrados', sangria + 10);
+      if (!p.telefonos.length) doc.fillColor(C.gris).font('Helvetica').fontSize(9).text('Sin registros', sangria + 10);
       p.telefonos.forEach((t) => {
         espacio(14);
         doc.font('Helvetica').fontSize(9).fillColor(C.texto)
@@ -98,7 +77,7 @@ function crearPdf({ titulo, generado, zona, solicitante, personas }) {
       espacio(28);
       doc.fillColor(C.oscuro).font('Helvetica-Bold').fontSize(9).text('PERFILES SOCIALES', sangria, doc.y, { characterSpacing: 0.6 });
       doc.moveDown(0.2);
-      if (!p.perfiles.length) doc.fillColor(C.gris).font('Helvetica').fontSize(9).text('Sin perfiles registrados', sangria + 10);
+      if (!p.perfiles.length) doc.fillColor(C.gris).font('Helvetica').fontSize(9).text('Sin registros', sangria + 10);
       p.perfiles.forEach((s) => {
         espacio(14);
         const enlace = /^https?:\/\//i.test(s.url) ? s.url : null;
@@ -122,6 +101,9 @@ function crearPdf({ titulo, generado, zona, solicitante, personas }) {
         .text(`Página ${i + 1} de ${count}`, M, doc.page.height - 34, { width: ancho, align: 'right', lineBreak: false });
     }
     doc.end();
+    } catch (error) {
+      reject(error);
+    }
   });
 }
 

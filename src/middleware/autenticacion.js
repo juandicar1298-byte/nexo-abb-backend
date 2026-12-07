@@ -1,8 +1,8 @@
 'use strict';
 
 const jwt = require('jsonwebtoken');
-const config = require('./config');
-const { http } = require('./errores');
+const config = require('../config/config');
+const { http } = require('../utils/errores');
 
 /** Middleware: exige el JWT que firma srv-autenticacion (Authorization: Bearer <token>). */
 function conToken(req, res, next) {
@@ -15,6 +15,7 @@ function conToken(req, res, next) {
     const id = Number(datos.id ?? datos.sub);
     if (!Number.isInteger(id) || id < 1 || !datos.correo) return next(http.noAutorizado('Token inválido'));
     req.cuenta = { id, correo: datos.correo };
+    req.token = partes[1]; // srv-reportes lo reenvía a srv-gestion
     return next();
   } catch (error) {
     return next(http.noAutorizado(error.name === 'TokenExpiredError' ? 'El token ha expirado, inicia sesión de nuevo' : 'Token inválido'));

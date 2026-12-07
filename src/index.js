@@ -1,7 +1,7 @@
 'use strict';
 
 require('dotenv').config();
-const config = require('./config');
+const config = require('./config/config');
 
 try {
   config.comprobar();
