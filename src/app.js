@@ -2,9 +2,9 @@
 
 const express = require('express');
 const cors = require('cors');
-const config = require('./config');
-const { conToken } = require('./token');
-const { rutaNoEncontrada, manejadorErrores } = require('./errores');
+const config = require('./config/config');
+const { conToken } = require('./middleware/autenticacion');
+const { rutaNoEncontrada, manejadorErrores } = require('./middleware/errores');
 
 function crearApp() {
   const app = express();

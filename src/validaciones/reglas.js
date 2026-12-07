@@ -1,7 +1,7 @@
 'use strict';
 
-const { zonaHoraria } = require('./config');
-const { ErrorHttp, http } = require('./errores');
+const { zonaHoraria } = require('../config/config');
+const { ErrorHttp, http } = require('../utils/errores');
 
 const TIPOS_TELEFONO = ['Celular', 'Fijo', 'Trabajo', 'Otro'];
 const vacio = (v) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
@@ -111,8 +111,36 @@ function validar(cuerpo, esquema, { parcial = false } = {}) {
   return limpio;
 }
 
-/** Parámetros de ruta numéricos: idDe(req, 'id') o idsDe(req, ['redSocialId', 'usuarioId']). */
-const idDe = (req, nombre = 'id') => reglas.id(nombre)(req.params[nombre]);
-const idsDe = (req, nombres) => validar(req.params, Object.fromEntries(nombres.map((n) => [n, reglas.id(n)])));
+/**
+ * Asigna datos a una entidad del dominio usando sus setters (que validan cada campo).
+ * Crear: todos los campos son obligatorios. Editar (parcial): solo los que lleguen, mínimo uno.
+ * Los errores de todos los campos se juntan en un solo 400.
+ */
+function asignar(entidad, cuerpo, campos, { parcial = false } = {}) {
+  const datos = cuerpo && typeof cuerpo === 'object' && !Array.isArray(cuerpo) ? cuerpo : {};
+  const revisar = parcial ? campos.filter((c) => datos[c] !== undefined) : campos;
+  if (parcial && !revisar.length) {
+    throw new ErrorHttp(400, `Debe enviar al menos uno de estos campos: ${campos.join(', ')}`,
+      campos.map((campo) => ({ campo, mensaje: 'no se envió' })));
+  }
+  const detalles = [];
+  for (const campo of revisar) {
+    try {
+      // eslint-disable-next-line no-param-reassign
+      entidad[campo] = datos[campo];
+    } catch (error) {
+      if (error instanceof ErrorHttp && error.estado === 400) detalles.push(...error.detalles);
+      else throw error;
+    }
+  }
+  if (detalles.length) {
+    throw new ErrorHttp(400, `Datos inválidos en: ${[...new Set(detalles.map((d) => d.campo))].join(', ')}`, detalles);
+  }
+  return entidad;
+}
 
-module.exports = { reglas, validar, idDe, idsDe, edad, TIPOS_TELEFONO };
+/** Parámetros de ruta numéricos: idDe(params, 'id') o idsDe(params, ['redSocialId', 'usuarioId']). */
+const idDe = (params, nombre = 'id') => reglas.id(nombre)(params[nombre]);
+const idsDe = (params, nombres) => validar(params, Object.fromEntries(nombres.map((n) => [n, reglas.id(n)])));
+
+module.exports = { reglas, validar, asignar, idDe, idsDe, edad, TIPOS_TELEFONO };

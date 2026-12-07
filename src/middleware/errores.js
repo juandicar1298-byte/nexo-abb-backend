@@ -1,27 +1,18 @@
 'use strict';
 
-/** Error con código HTTP. Se responde como { error, detalles: [{ campo, mensaje }] }. */
-class ErrorHttp extends Error {
-  constructor(estado, mensaje, detalles = []) {
-    super(mensaje);
-    this.estado = estado;
-    this.detalles = detalles;
-  }
-}
+const { ErrorHttp } = require('../utils/errores');
 
-const http = {
-  campo: (campo, mensaje) => new ErrorHttp(400, `Datos inválidos en: ${campo}`, [{ campo, mensaje }]),
-  noAutorizado: (m) => new ErrorHttp(401, m),
-  noEncontrado: (m) => new ErrorHttp(404, m),
-  conflicto: (m) => new ErrorHttp(409, m),
-};
-
+/** Pasa al manejador central cualquier error de un controlador asíncrono. */
 const asincrono = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function rutaNoEncontrada(req, res) {
   res.status(404).json({ error: `No existe la ruta ${req.method} ${req.path}`, detalles: [] });
 }
 
+/**
+ * Manejador central: traduce cualquier error a un código HTTP con el formato { error, detalles }.
+ * El detalle técnico (traza, SQL) solo se registra en el servidor.
+ */
 // eslint-disable-next-line no-unused-vars
 function manejadorErrores(error, req, res, next) {
   if (error?.type === 'entity.parse.failed') {
@@ -36,7 +27,10 @@ function manejadorErrores(error, req, res, next) {
   // Restricciones de la base: si se cuelan, se responden como error del cliente
   if (error?.code === '23505') return res.status(409).json({ error: 'El registro ya existe', detalles: [] });
   if (error?.code === '23503') {
-    return res.status(409).json({ error: 'No se puede completar: el registro está relacionado con otros datos', detalles: [] });
+    // Al borrar: está relacionado con otros datos (409). Al insertar o editar: referencia inexistente (400).
+    return req.method === 'DELETE'
+      ? res.status(409).json({ error: 'No se puede eliminar: el registro está relacionado con otros datos', detalles: [] })
+      : res.status(400).json({ error: 'El registro relacionado no existe', detalles: [] });
   }
   if (['ECONNREFUSED', 'ENOTFOUND', 'ETIMEDOUT', 'CONNECT_TIMEOUT', '28P01', '3D000'].includes(error?.code)) {
     console.error('[db] sin conexión con la base de datos:', error.code);
@@ -46,4 +40,4 @@ function manejadorErrores(error, req, res, next) {
   return res.status(500).json({ error: 'Error interno del servidor', detalles: [] });
 }
 
-module.exports = { ErrorHttp, http, asincrono, rutaNoEncontrada, manejadorErrores };
+module.exports = { asincrono, rutaNoEncontrada, manejadorErrores };
