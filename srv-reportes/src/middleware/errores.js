@@ -1,25 +1,15 @@
 'use strict';
 
-class ErrorHttp extends Error {
-  constructor(estado, mensaje, detalles = []) {
-    super(mensaje);
-    this.estado = estado;
-    this.detalles = detalles;
-  }
-}
+const { ErrorHttp } = require('../utils/errores');
 
-const http = {
-  noAutorizado: (m) => new ErrorHttp(401, m),
-  externo: (m) => new ErrorHttp(502, m),
-  noDisponible: (m) => new ErrorHttp(503, m),
-};
-
+/** Pasa al manejador central cualquier error de un controlador asíncrono. */
 const asincrono = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function rutaNoEncontrada(req, res) {
   res.status(404).json({ error: `No existe la ruta ${req.method} ${req.path}`, detalles: [] });
 }
 
+/** Manejador central: nunca entrega un PDF a medias ni detalles internos. */
 // eslint-disable-next-line no-unused-vars
 function manejadorErrores(error, req, res, next) {
   if (res.headersSent) return res.end();
@@ -28,4 +18,4 @@ function manejadorErrores(error, req, res, next) {
   return res.status(500).json({ error: 'Error interno del servidor', detalles: [] });
 }
 
-module.exports = { ErrorHttp, http, asincrono, rutaNoEncontrada, manejadorErrores };
+module.exports = { asincrono, rutaNoEncontrada, manejadorErrores };
