@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const config = require('./config');
 const { http } = require('./errores');
 
@@ -19,6 +20,8 @@ async function hashPassword(password) {
 }
 
 async function compararPassword(password, guardado) {
+  // Cuentas creadas por la versión anterior del backend: hash bcrypt ($2a$/$2b$/$2y$)
+  if (/^\$2[aby]\$\d{2}\$/.test(guardado || '')) return bcrypt.compare(password, guardado);
   const [tipo, N, r, p, sal, hash] = String(guardado || HASH_VACIO).split('$');
   if (tipo !== 'scrypt' || !hash) return false;
   const esperado = Buffer.from(hash, 'hex');
