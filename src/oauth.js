@@ -131,15 +131,36 @@ async function cuentaDelPerfil(id, proveedor, p) {
   });
 }
 
-function volverALaApp(parametros) {
-  const url = new URL(config.oauth.regreso);
+function volverALaApp(parametros, retorno = null) {
+  const url = new URL(retorno || config.oauth.regreso);
   Object.entries(parametros).forEach(([k, v]) => url.searchParams.set(k, v));
   return url.toString();
 }
 
-async function iniciar(id) {
+/** Devuelve el retorno pedido solo si está en la lista permitida (si no, se usa APP_REDIRECT_URL). */
+function retornoPermitido(retorno) {
+  if (typeof retorno !== 'string' || !retorno) return null;
+  return retorno === config.oauth.regreso || config.oauth.retornosPermitidos.includes(retorno) ? retorno : null;
+}
+
+/*
+ * El retorno viaja dentro del state: <aleatorio>.<retorno en base64url>. En la base se guarda
+ * la huella HMAC del state completo, así que si alguien cambia el retorno el state deja de ser válido.
+ */
+function retornoDelState(state) {
+  const [, codificado] = String(state).split('.');
+  if (!codificado) return null;
+  try {
+    return retornoPermitido(Buffer.from(codificado, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
+async function iniciar(id, retorno) {
   const proveedor = exigirConfigurado(id);
-  const state = cripto.aleatorio(32);
+  const pedido = retornoPermitido(retorno);
+  const state = pedido ? `${cripto.aleatorio(32)}.${Buffer.from(pedido).toString('base64url')}` : cripto.aleatorio(32);
   await db.estados.guardar({
     huella: cripto.huella(state),
     proveedor: id,
@@ -152,10 +173,12 @@ async function iniciar(id) {
 async function callback(id, query) {
   const texto = (v) => (typeof v === 'string' && v ? v : null);
   const proveedor = proveedores[id];
+  let retorno = null;
   try {
     // El state se gasta siempre, aunque el usuario haya cancelado
     const state = texto(query.state);
     const stateValido = state ? await db.estados.consumir({ huella: cripto.huella(state), proveedor: id }) : false;
+    if (stateValido) retorno = retornoDelState(state);
 
     const errorProveedor = texto(query.error);
     if (errorProveedor) {
@@ -172,13 +195,13 @@ async function callback(id, query) {
     const cuenta = await cuentaDelPerfil(id, proveedor, await proveedor.perfil(code));
     const codigo = await cuentas.codigoParaApp(cuenta.id);
     console.log(`[oauth] ingreso con ${id} para la cuenta ${cuenta.id}`);
-    return volverALaApp({ codigo });
+    return volverALaApp({ codigo }, retorno);
   } catch (error) {
     if (!(error instanceof ErrorHttp)) console.error(`[oauth] fallo en el callback de ${id}`, error);
     return volverALaApp({
       error: error instanceof ErrorOAuth ? error.codigo : 'error_interno',
       mensaje: error instanceof ErrorHttp ? error.message : 'Ocurrió un error inesperado al iniciar sesión',
-    });
+    }, retorno);
   }
 }
 
