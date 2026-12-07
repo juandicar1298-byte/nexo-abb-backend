@@ -8,6 +8,7 @@ const oauth = require('./oauth');
 const { conToken } = require('./cripto');
 const { reglas, validar } = require('./validar');
 const { asincrono, manejadorErrores, rutaNoEncontrada } = require('./errores');
+const { registrarPaginas } = require('./paginas');
 
 const rutas = express.Router();
 
@@ -71,6 +72,7 @@ function crearApp() {
     mensaje: 'Microservicio de autenticación funcionando',
     fecha: new Date().toISOString(),
   }));
+  registrarPaginas(app); // /privacidad y /terminos (las pide Google)
   app.use('/api/auth', rutas);
   app.use(rutaNoEncontrada);
   app.use(manejadorErrores);
