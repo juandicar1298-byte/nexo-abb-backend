@@ -32,7 +32,7 @@ rutas.post('/login', asincrono(async (req, res) => {
 rutas.get('/perfil', conToken, asincrono(async (req, res) => res.json(await cuentas.perfil(req.cuenta.id))));
 
 for (const proveedor of oauth.PROVEEDORES) {
-  rutas.get(`/${proveedor}`, asincrono(async (req, res) => res.redirect(302, await oauth.iniciar(proveedor))));
+  rutas.get(`/${proveedor}`, asincrono(async (req, res) => res.redirect(302, await oauth.iniciar(proveedor, req.query.retorno))));
   rutas.get(`/${proveedor}/callback`, asincrono(async (req, res) => res.redirect(302, await oauth.callback(proveedor, req.query))));
 }
 
