@@ -1,0 +1,2204 @@
+{
+  "info": {
+    "_postman_id": "c5099ea8-5645-5ac7-a5eb-4ed6f3134cca",
+    "name": "Nexo ABB – Microservicios (Render)",
+    "description": "Pruebas de los 3 microservicios desplegados en Render.\n\n1. Crea un entorno de Postman con `correo` y `password` de la cuenta de prueba verificada (no se guardan en el repositorio).\n2. Ejecuta la colección completa (Run collection). El login guarda `token` y las carpetas siguientes lo usan.\n3. Las carpetas 02 y 03 son manuales (código por correo y Google en el navegador).\n\nTodos los errores tienen el formato `{ \"error\": \"mensaje\", \"detalles\": [{ \"campo\", \"mensaje\" }] }`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Estado de los servicios",
+      "description": "GET / confirma que cada servicio está activo. En Render gratis, la primera petición puede tardar ~1 minuto (el servicio despierta).",
+      "item": [
+        {
+          "name": "GET / autenticación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{authUrl}}/",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Indica que está activo\", () => pm.expect(pm.response.text()).to.match(/activo|servicio/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET / gestión",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET / reportes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportesUrl}}/",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ruta inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{authUrl}}/api/auth/no-existe",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Autenticación (correo y contraseña)",
+      "description": "",
+      "item": [
+        {
+          "name": "Login correcto (guarda el token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/login",
+            "description": "Usa la cuenta de prueba verificada. {{correo}} y {{password}} se ponen en el entorno de Postman, nunca en el repositorio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Devuelve token JWT y datos de la cuenta\", () => {",
+                  "  pm.expect(r.token).to.be.a(\"string\");",
+                  "  pm.expect(r.token.split(\".\")).to.have.length(3);",
+                  "});",
+                  "pm.collectionVariables.set(\"token\", r.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con contraseña incorrecta (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"password\": \"ContraseñaEquivocada123*\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con datos inválidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"esto-no-es-un-correo\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Detalla los campos con error\", () => pm.expect(pm.response.json().detalles.length).to.be.above(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con JSON mal formado (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"correo\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil con token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{authUrl}}/api/auth/perfil",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Trae el correo de la cuenta\", () => pm.expect(pm.response.json().correo).to.eql(pm.variables.get(\"correo\")));",
+                  "pm.test(\"No expone el hash de la contraseña\", () => pm.expect(pm.response.text()).to.not.match(/password_hash|scrypt\\$/));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{authUrl}}/api/auth/perfil",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil con token inválido (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{authUrl}}/api/auth/perfil",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.falso.123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con datos inválidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"correo\": \"correo-malo\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Señala nombre, correo y password\", () => {",
+                  "  const campos = pm.response.json().detalles.map((d) => d.campo);",
+                  "  pm.expect(campos).to.include.members([\"nombre\", \"correo\", \"password\"]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registro con correo ya registrado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cuenta Repetida\",\n  \"correo\": \"{{correo}}\",\n  \"password\": \"OtraClaveSegura123*\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar con código incorrecto (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/verificar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correo}}\",\n  \"codigo\": \"000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Canjear código OAuth inválido (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/oauth/token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"codigo-inventado-que-no-existe-1234567890\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400 o 401', () => pm.expect(pm.response.code).to.be.oneOf([400, 401]));",
+                  "pm.test(\"Formato de error uniforme\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Registro y verificación por correo (manual)",
+      "description": "Se corre a mano (no en la ejecución automática) porque necesita leer el código que llega al correo.",
+      "item": [
+        {
+          "name": "Registro correcto (envía el correo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/registro",
+            "description": "Pon en el entorno un correo real tuyo en {{correoRegistro}}: llega un código de 6 dígitos por EmailJS.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cuenta de Prueba\",\n  \"correo\": \"{{correoRegistro}}\",\n  \"password\": \"{{passwordRegistro}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login antes de verificar (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoRegistro}}\",\n  \"password\": \"{{passwordRegistro}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reenviar código",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/reenviar-verificacion",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoRegistro}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verificar con el código recibido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/verificar",
+            "description": "Copia el código del correo en la variable {{codigo}}.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{correoRegistro}}\",\n  \"codigo\": \"{{codigo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Ingreso con Google (navegador)",
+      "description": "Manual: requiere iniciar sesión con Google en el navegador.",
+      "item": [
+        {
+          "name": "Iniciar con Google (302 a accounts.google.com)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{authUrl}}/api/auth/google",
+            "description": "Ábrelo en el navegador para el flujo completo. Al volver, el backend redirige a APP_REDIRECT_URL con ?codigo=..., que se canjea en POST /api/auth/oauth/token.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Redirige (302)\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Va a Google con state\", () => {",
+                  "  const destino = pm.response.headers.get(\"Location\");",
+                  "  pm.expect(destino).to.include(\"accounts.google.com\");",
+                  "  pm.expect(destino).to.include(\"state=\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        },
+        {
+          "name": "Canjear código de un solo uso por JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{authUrl}}/api/auth/oauth/token",
+            "description": "Pega en {{codigoOAuth}} el código que devolvió Google (página /api/auth/oauth/resultado o el enlace de la app).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoOAuth}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Devuelve token\", () => pm.expect(pm.response.json().token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Personas (USUARIO)",
+      "description": "",
+      "item": [
+        {
+          "name": "Crear persona",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"Postman Demo\",\n  \"fechaNacimiento\": \"1995-05-20\",\n  \"ciudad\": \"Pereira\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "const r = pm.response.json();",
+                  "pm.test(\"Devuelve id y edad calculada\", () => { pm.expect(r.id).to.be.a(\"number\"); pm.expect(r.edad).to.be.a(\"number\"); });",
+                  "pm.collectionVariables.set(\"personaId\", r.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear persona con datos inválidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"apellido\": \"X\",\n  \"fechaNacimiento\": \"2999-02-30\",\n  \"ciudad\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Agrupa todos los campos con error\", () => pm.expect(pm.response.json().detalles.length).to.be.at.least(3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar personas activas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Es una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Personas completas (con teléfonos y perfiles)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios/completo",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Cada persona trae telefonos y perfilesSociales\", () => {",
+                  "  for (const p of pm.response.json()) { pm.expect(p.telefonos).to.be.an(\"array\"); pm.expect(p.perfilesSociales).to.be.an(\"array\"); }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener persona por id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios/{{personaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Es la persona creada\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.variables.get(\"personaId\"))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar persona (parcial)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/usuarios/{{personaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ciudad\": \"Manizales\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Cambió la ciudad\", () => pm.expect(pm.response.json().ciudad).to.eql(\"Manizales\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar persona sin campos (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/usuarios/{{personaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Persona inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios/999999",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Id no numérico (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios/abc",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar personas sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 Redes sociales (RED_SOCIAL)",
+      "description": "",
+      "item": [
+        {
+          "name": "Listar redes sociales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/redes-sociales",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear red social",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/redes-sociales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"RedDemo {{$timestamp}}\",\n  \"url\": \"https://red-demo.example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "const r = pm.response.json();",
+                  "pm.collectionVariables.set(\"redSocialId\", r.id);",
+                  "pm.collectionVariables.set(\"redSocialNombre\", r.nombre);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear red social duplicada (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/redes-sociales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"{{redSocialNombre}}\",\n  \"url\": \"https://red-demo.example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear red social con URL inválida (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/redes-sociales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sin URL valida\",\n  \"url\": \"ftp://no-sirve\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar red social",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/redes-sociales/{{redSocialId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://red-demo-editada.example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 Teléfonos (TELEFONO)",
+      "description": "",
+      "item": [
+        {
+          "name": "Crear teléfono",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/telefonos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"+573001234567\",\n  \"tipo\": \"Celular\",\n  \"usuarioId\": {{personaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.collectionVariables.set(\"telefonoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teléfono repetido para la misma persona (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/telefonos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"+573001234567\",\n  \"tipo\": \"Fijo\",\n  \"usuarioId\": {{personaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teléfono con tipo y número inválidos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/telefonos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"12ab\",\n  \"tipo\": \"Satelital\",\n  \"usuarioId\": {{personaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teléfono de persona inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/telefonos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"numero\": \"3009998877\",\n  \"tipo\": \"Celular\",\n  \"usuarioId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Teléfonos de la persona",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/telefonos/usuario/{{personaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);",
+                  "pm.test(\"Trae el teléfono creado\", () => pm.expect(pm.response.json().length).to.be.at.least(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar teléfono (desactivar)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/telefonos/{{telefonoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"Trabajo\",\n  \"activo\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Perfiles sociales (PERFIL_SOCIAL)",
+      "description": "",
+      "item": [
+        {
+          "name": "Crear perfil social",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/perfiles-sociales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"redSocialId\": {{redSocialId}},\n  \"usuarioId\": {{personaId}},\n  \"urlPerfil\": \"https://red-demo.example.com/prueba.postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/perfiles-sociales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"redSocialId\": {{redSocialId}},\n  \"usuarioId\": {{personaId}},\n  \"urlPerfil\": \"https://red-demo.example.com/otro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil con red inexistente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/perfiles-sociales",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"redSocialId\": 999999,\n  \"usuarioId\": {{personaId}},\n  \"urlPerfil\": \"https://red-demo.example.com/x\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfiles de la persona",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/perfiles-sociales/usuario/{{personaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar perfil social",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gestionUrl}}/api/perfiles-sociales/{{redSocialId}}/{{personaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlPerfil\": \"https://red-demo.example.com/prueba.editada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Borrar red social con perfiles (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gestionUrl}}/api/redes-sociales/{{redSocialId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 Reporte PDF",
+      "description": "srv-reportes no tiene base propia: pide los datos a srv-gestion (/api/usuarios/completo) con el mismo token y arma el PDF con pdfkit.",
+      "item": [
+        {
+          "name": "Descargar reporte de personas (PDF)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportesUrl}}/api/reportes/personas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Es un PDF\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"));",
+                  "pm.test(\"Se descarga como adjunto\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\") || \"\").to.include(\".pdf\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte sin token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportesUrl}}/api/reportes/personas",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reporte con token inválido (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{reportesUrl}}/api/reportes/personas",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.falso.123",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 Limpieza (borra lo creado)",
+      "description": "",
+      "item": [
+        {
+          "name": "Eliminar perfil social",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gestionUrl}}/api/perfiles-sociales/{{redSocialId}}/{{personaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar red social",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gestionUrl}}/api/redes-sociales/{{redSocialId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar teléfono",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gestionUrl}}/api/telefonos/{{telefonoId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar persona (borrado lógico)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios/{{personaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde JSON\", () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Persona eliminada ya no aparece (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gestionUrl}}/api/usuarios/{{personaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Formato de error uniforme { error, detalles }\", () => {",
+                  "  const r = pm.response.json();",
+                  "  pm.expect(r.error).to.be.a(\"string\");",
+                  "  pm.expect(r.detalles).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "authUrl",
+      "value": "https://nexo-abb-autenticacion.onrender.com"
+    },
+    {
+      "key": "gestionUrl",
+      "value": "https://nexo-abb-gestion.onrender.com"
+    },
+    {
+      "key": "reportesUrl",
+      "value": "https://nexo-abb-reportes.onrender.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "personaId",
+      "value": ""
+    },
+    {
+      "key": "telefonoId",
+      "value": ""
+    },
+    {
+      "key": "redSocialId",
+      "value": ""
+    },
+    {
+      "key": "redSocialNombre",
+      "value": ""
+    }
+  ]
+}
