@@ -4,7 +4,7 @@ Capturas sin secretos visibles: contraseñas, tokens y claves están ocultos, y 
 
 | # | Evidencia | Archivo |
 |---|---|---|
-| 1 | Despliegue de cada servicio en Render con su rama | `01_render_autenticacion.png`, `01_render_gestion.png`, `01_render_reportes.png` |
+| 1 | Despliegue de cada servicio en Render con su rama (Live, Blueprint) | `01_render_autenticacion.png` (srv-autenticacion), `01_render_gestion.png` (srv-gestion), `01_render_reportes.png` (srv-reportes) |
 | 2 | Registro y correo de verificación recibido | `02_registro.png`, `02_correo_verificacion.png` (enviado por EmailJS), `02_verificar_codigo.png` |
 | 3 | Ingreso con Google | `03_google.png` |
 | 4 | Ingreso con Facebook | No aplica: Facebook no está configurado en este despliegue (ver README) |
