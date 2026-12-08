@@ -9,9 +9,13 @@ Capturas sin secretos visibles: contraseñas, tokens y claves están ocultos, y 
 | 3 | Ingreso con Google | `03_google.png` |
 | 4 | Ingreso con Facebook | No aplica: Facebook no está configurado en este despliegue (ver README) |
 | 5 | Una operación de cada recurso (personas, teléfonos, redes, perfiles) | `pruebas/04_personas.png`, `pruebas/05_redes-sociales.png`, `pruebas/06_telefonos.png`, `pruebas/07_perfiles-sociales.png` |
-| 6 | Errores controlados (400, 401, 403, 404, 409) | `pruebas/01_autenticacion.png`, y los casos de error de cada recurso |
+| 6 | Errores controlados (400, 401, 403, 404, 409) | `errores-controlados/*.png` (ya hechas contra Render, sin cuenta), `pruebas/01_autenticacion.png` y los casos de error de cada recurso |
 | 7 | Reporte descargado | `pruebas/08_reporte-pdf.png`, `08_reporte_pdf.png` y `../reporte_ejemplo.pdf` |
 | — | Resumen de la ejecución de la colección Postman (newman) | `pruebas/00_resumen.png` |
 
 Las capturas de `pruebas/` salen de `postman/ejecutar-pruebas.ps1`. Ese script corre la colección contra Render
 y escribe una página HTML por carpeta; cada página se convierte en PNG.
+
+`errores-controlados/` tiene las peticiones de la colección que no necesitan la cuenta de prueba:
+estado de los servicios, datos inválidos, sin token, token falso, código OAuth inválido y redirección a Google.
+Se ejecutaron contra Render el 7 de diciembre de 2026: 14 peticiones, 31 de 31 verificaciones correctas.
