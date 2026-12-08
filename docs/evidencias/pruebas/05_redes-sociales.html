@@ -14,12 +14,12 @@
   table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe3ea} td,th{padding:6px 10px;border-bottom:1px solid #eceff4;text-align:left;font-size:13px}
   th{background:#eef1f6} .tot{display:flex;gap:14px;margin-bottom:16px} .tot div{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:10px 16px}
   .tot b{display:block;font-size:22px}</style></head>
-<body><h1>05 Redes sociales (RED_SOCIAL)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 10:58 p. m.</div>
+<body><h1>05 Redes sociales (RED_SOCIAL)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 11:16 p. m.</div>
   <div class="card">
     <div class="fila"><span class="nombre">Listar redes sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">145 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">144 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>[
@@ -51,15 +51,15 @@
     <div class="fila"><span class="nombre">Crear red social</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">201 Created</span>
-      <span class="ms">159 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">151 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
-  &quot;nombre&quot;: &quot;RedDemo 1796702310&quot;,
+  &quot;nombre&quot;: &quot;RedDemo 1796703409&quot;,
   &quot;url&quot;: &quot;https://red-demo.example.com&quot;
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 6,
-  &quot;nombre&quot;: &quot;RedDemo 1796702310&quot;,
+  &quot;id&quot;: 7,
+  &quot;nombre&quot;: &quot;RedDemo 1796703409&quot;,
   &quot;url&quot;: &quot;https://red-demo.example.com&quot;
 }</pre>
     <ul><li class="ok">✔ Responde 201</li><li class="ok">✔ Responde JSON</li></ul>
@@ -68,14 +68,14 @@
     <div class="fila"><span class="nombre">Crear red social duplicada (409)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">409 Conflict</span>
-      <span class="ms">143 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">167 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
-  &quot;nombre&quot;: &quot;RedDemo 1796702310&quot;,
+  &quot;nombre&quot;: &quot;RedDemo 1796703409&quot;,
   &quot;url&quot;: &quot;https://red-demo.example.com&quot;
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;error&quot;: &quot;Ya existe una red social llamada 'RedDemo 1796702310'&quot;,
+  &quot;error&quot;: &quot;Ya existe una red social llamada 'RedDemo 1796703409'&quot;,
   &quot;detalles&quot;: []
 }</pre>
     <ul><li class="ok">✔ Responde 409</li><li class="ok">✔ Formato de error uniforme { error, detalles }</li></ul>
@@ -84,7 +84,7 @@
     <div class="fila"><span class="nombre">Crear red social con URL inválida (400)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">400 Bad Request</span>
-      <span class="ms">139 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">140 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;nombre&quot;: &quot;Sin URL valida&quot;,
   &quot;url&quot;: &quot;ftp://no-sirve&quot;
@@ -103,16 +103,16 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Editar red social</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">185 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">174 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;url&quot;: &quot;https://red-demo-editada.example.com&quot;
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 6,
-  &quot;nombre&quot;: &quot;RedDemo 1796702310&quot;,
+  &quot;id&quot;: 7,
+  &quot;nombre&quot;: &quot;RedDemo 1796703409&quot;,
   &quot;url&quot;: &quot;https://red-demo-editada.example.com&quot;
 }</pre>
     <ul><li class="ok">✔ Responde 200</li><li class="ok">✔ Responde JSON</li></ul>

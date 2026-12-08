@@ -14,109 +14,109 @@
   table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe3ea} td,th{padding:6px 10px;border-bottom:1px solid #eceff4;text-align:left;font-size:13px}
   th{background:#eef1f6} .tot{display:flex;gap:14px;margin-bottom:16px} .tot div{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:10px 16px}
   .tot b{display:block;font-size:22px}</style></head>
-<body><h1>Resumen de pruebas</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 10:58 p. m.</div>
+<body><h1>Resumen de pruebas</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 11:16 p. m.</div>
   <div class="tot"><div>Peticiones<b>50</b></div><div>Verificaciones<b>114</b></div>
   <div>Correctas<b class="ok">114</b></div><div>Fallidas<b class="ok">0</b></div></div>
   <table><tr><th>Carpeta</th><th>Petición</th><th>Método</th><th>Código</th><th>ms</th><th>Pruebas</th></tr>
   <tr><td>00</td><td>GET / autenticación</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>214</td>
+    <td><span class="cod c2">200</span></td><td>225</td>
     <td class="ok">3/3</td></tr><tr><td>00</td><td>GET / gestión</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>189</td>
+    <td><span class="cod c2">200</span></td><td>184</td>
     <td class="ok">2/2</td></tr><tr><td>00</td><td>GET / reportes</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>486</td>
+    <td><span class="cod c2">200</span></td><td>193</td>
     <td class="ok">2/2</td></tr><tr><td>00</td><td>Ruta inexistente (404)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">404</span></td><td>171</td>
+    <td><span class="cod c4">404</span></td><td>163</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Login correcto (guarda el token)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c2">200</span></td><td>390</td>
+    <td><span class="cod c2">200</span></td><td>549</td>
     <td class="ok">3/3</td></tr><tr><td>01</td><td>Login con contraseña incorrecta (401)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">401</span></td><td>363</td>
+    <td><span class="cod c4">401</span></td><td>431</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Login con datos inválidos (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>164</td>
+    <td><span class="cod c4">400</span></td><td>166</td>
     <td class="ok">3/3</td></tr><tr><td>01</td><td>Login con JSON mal formado (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>154</td>
+    <td><span class="cod c4">400</span></td><td>162</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Perfil con token</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>155</td>
+    <td><span class="cod c2">200</span></td><td>166</td>
     <td class="ok">4/4</td></tr><tr><td>01</td><td>Perfil sin token (401)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">401</span></td><td>139</td>
+    <td><span class="cod c4">401</span></td><td>142</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Perfil con token inválido (401)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">401</span></td><td>141</td>
+    <td><span class="cod c4">401</span></td><td>163</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Registro con datos inválidos (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>161</td>
+    <td><span class="cod c4">400</span></td><td>163</td>
     <td class="ok">3/3</td></tr><tr><td>01</td><td>Registro con correo ya registrado (409)</td><td><span class="m POST">POST</span></td>
     <td><span class="cod c4">409</span></td><td>169</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Verificar con código incorrecto (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>193</td>
+    <td><span class="cod c4">400</span></td><td>147</td>
     <td class="ok">2/2</td></tr><tr><td>01</td><td>Canjear código OAuth inválido (401)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">401</span></td><td>166</td>
+    <td><span class="cod c4">401</span></td><td>143</td>
     <td class="ok">2/2</td></tr><tr><td>04</td><td>Crear persona</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c2">201</span></td><td>392</td>
+    <td><span class="cod c2">201</span></td><td>489</td>
     <td class="ok">3/3</td></tr><tr><td>04</td><td>Crear persona con datos inválidos (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>169</td>
+    <td><span class="cod c4">400</span></td><td>168</td>
     <td class="ok">3/3</td></tr><tr><td>04</td><td>Listar personas activas</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>161</td>
+    <td><span class="cod c2">200</span></td><td>482</td>
     <td class="ok">3/3</td></tr><tr><td>04</td><td>Personas completas (con teléfonos y perfiles)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>251</td>
+    <td><span class="cod c2">200</span></td><td>235</td>
     <td class="ok">3/3</td></tr><tr><td>04</td><td>Obtener persona por id</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>167</td>
+    <td><span class="cod c2">200</span></td><td>151</td>
     <td class="ok">3/3</td></tr><tr><td>04</td><td>Editar persona (parcial)</td><td><span class="m PUT">PUT</span></td>
-    <td><span class="cod c2">200</span></td><td>170</td>
+    <td><span class="cod c2">200</span></td><td>169</td>
     <td class="ok">3/3</td></tr><tr><td>04</td><td>Editar persona sin campos (400)</td><td><span class="m PUT">PUT</span></td>
-    <td><span class="cod c4">400</span></td><td>463</td>
+    <td><span class="cod c4">400</span></td><td>148</td>
     <td class="ok">2/2</td></tr><tr><td>04</td><td>Persona inexistente (404)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">404</span></td><td>170</td>
+    <td><span class="cod c4">404</span></td><td>169</td>
     <td class="ok">2/2</td></tr><tr><td>04</td><td>Id no numérico (400)</td><td><span class="m GET">GET</span></td>
     <td><span class="cod c4">400</span></td><td>155</td>
     <td class="ok">2/2</td></tr><tr><td>04</td><td>Listar personas sin token (401)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">401</span></td><td>149</td>
+    <td><span class="cod c4">401</span></td><td>148</td>
     <td class="ok">2/2</td></tr><tr><td>05</td><td>Listar redes sociales</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>145</td>
+    <td><span class="cod c2">200</span></td><td>144</td>
     <td class="ok">2/2</td></tr><tr><td>05</td><td>Crear red social</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c2">201</span></td><td>159</td>
+    <td><span class="cod c2">201</span></td><td>151</td>
     <td class="ok">2/2</td></tr><tr><td>05</td><td>Crear red social duplicada (409)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">409</span></td><td>143</td>
+    <td><span class="cod c4">409</span></td><td>167</td>
     <td class="ok">2/2</td></tr><tr><td>05</td><td>Crear red social con URL inválida (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>139</td>
+    <td><span class="cod c4">400</span></td><td>140</td>
     <td class="ok">2/2</td></tr><tr><td>05</td><td>Editar red social</td><td><span class="m PUT">PUT</span></td>
-    <td><span class="cod c2">200</span></td><td>185</td>
+    <td><span class="cod c2">200</span></td><td>174</td>
     <td class="ok">2/2</td></tr><tr><td>06</td><td>Crear teléfono</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c2">201</span></td><td>191</td>
+    <td><span class="cod c2">201</span></td><td>168</td>
     <td class="ok">2/2</td></tr><tr><td>06</td><td>Teléfono repetido para la misma persona (409)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">409</span></td><td>156</td>
+    <td><span class="cod c4">409</span></td><td>178</td>
     <td class="ok">2/2</td></tr><tr><td>06</td><td>Teléfono con tipo y número inválidos (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>151</td>
+    <td><span class="cod c4">400</span></td><td>146</td>
     <td class="ok">2/2</td></tr><tr><td>06</td><td>Teléfono de persona inexistente (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>161</td>
+    <td><span class="cod c4">400</span></td><td>157</td>
     <td class="ok">2/2</td></tr><tr><td>06</td><td>Teléfonos de la persona</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>157</td>
+    <td><span class="cod c2">200</span></td><td>172</td>
     <td class="ok">3/3</td></tr><tr><td>06</td><td>Editar teléfono (desactivar)</td><td><span class="m PUT">PUT</span></td>
-    <td><span class="cod c2">200</span></td><td>195</td>
+    <td><span class="cod c2">200</span></td><td>202</td>
     <td class="ok">2/2</td></tr><tr><td>07</td><td>Crear perfil social</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c2">201</span></td><td>179</td>
+    <td><span class="cod c2">201</span></td><td>174</td>
     <td class="ok">2/2</td></tr><tr><td>07</td><td>Perfil duplicado (409)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">409</span></td><td>188</td>
+    <td><span class="cod c4">409</span></td><td>183</td>
     <td class="ok">2/2</td></tr><tr><td>07</td><td>Perfil con red inexistente (400)</td><td><span class="m POST">POST</span></td>
-    <td><span class="cod c4">400</span></td><td>178</td>
+    <td><span class="cod c4">400</span></td><td>175</td>
     <td class="ok">2/2</td></tr><tr><td>07</td><td>Perfiles de la persona</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>175</td>
+    <td><span class="cod c2">200</span></td><td>152</td>
     <td class="ok">2/2</td></tr><tr><td>07</td><td>Editar perfil social</td><td><span class="m PUT">PUT</span></td>
-    <td><span class="cod c2">200</span></td><td>177</td>
+    <td><span class="cod c2">200</span></td><td>181</td>
     <td class="ok">2/2</td></tr><tr><td>07</td><td>Borrar red social con perfiles (409)</td><td><span class="m DELETE">DELETE</span></td>
-    <td><span class="cod c4">409</span></td><td>164</td>
+    <td><span class="cod c4">409</span></td><td>149</td>
     <td class="ok">2/2</td></tr><tr><td>08</td><td>Descargar reporte de personas (PDF)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c2">200</span></td><td>912</td>
+    <td><span class="cod c2">200</span></td><td>965</td>
     <td class="ok">3/3</td></tr><tr><td>08</td><td>Reporte sin token (401)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">401</span></td><td>164</td>
+    <td><span class="cod c4">401</span></td><td>162</td>
     <td class="ok">2/2</td></tr><tr><td>08</td><td>Reporte con token inválido (401)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">401</span></td><td>158</td>
+    <td><span class="cod c4">401</span></td><td>140</td>
     <td class="ok">2/2</td></tr><tr><td>09</td><td>Eliminar perfil social</td><td><span class="m DELETE">DELETE</span></td>
-    <td><span class="cod c2">200</span></td><td>162</td>
+    <td><span class="cod c2">200</span></td><td>182</td>
     <td class="ok">2/2</td></tr><tr><td>09</td><td>Eliminar red social</td><td><span class="m DELETE">DELETE</span></td>
-    <td><span class="cod c2">200</span></td><td>190</td>
+    <td><span class="cod c2">200</span></td><td>161</td>
     <td class="ok">2/2</td></tr><tr><td>09</td><td>Eliminar teléfono</td><td><span class="m DELETE">DELETE</span></td>
-    <td><span class="cod c2">200</span></td><td>156</td>
+    <td><span class="cod c2">200</span></td><td>155</td>
     <td class="ok">2/2</td></tr><tr><td>09</td><td>Eliminar persona (borrado lógico)</td><td><span class="m DELETE">DELETE</span></td>
-    <td><span class="cod c2">200</span></td><td>147</td>
+    <td><span class="cod c2">200</span></td><td>143</td>
     <td class="ok">2/2</td></tr><tr><td>09</td><td>Persona eliminada ya no aparece (404)</td><td><span class="m GET">GET</span></td>
-    <td><span class="cod c4">404</span></td><td>151</td>
+    <td><span class="cod c4">404</span></td><td>159</td>
     <td class="ok">2/2</td></tr>
   </table></body></html>

@@ -14,12 +14,12 @@
   table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe3ea} td,th{padding:6px 10px;border-bottom:1px solid #eceff4;text-align:left;font-size:13px}
   th{background:#eef1f6} .tot{display:flex;gap:14px;margin-bottom:16px} .tot div{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:10px 16px}
   .tot b{display:block;font-size:22px}</style></head>
-<body><h1>08 Reporte PDF</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 10:58 p. m.</div>
+<body><h1>08 Reporte PDF</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 11:16 p. m.</div>
   <div class="card">
     <div class="fila"><span class="nombre">Descargar reporte de personas (PDF)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-reportes.onrender.com/api/reportes/personas</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">912 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">965 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     <div class="lbl">Cabeceras</div><pre>Content-Disposition: attachment; filename=&quot;reporte_personas_2026-12-07.pdf&quot;</pre>
     <div class="lbl">Respuesta</div><pre>[Archivo PDF de 6.2 KB: reporte descargado]</pre>
@@ -29,7 +29,7 @@
     <div class="fila"><span class="nombre">Reporte sin token (401)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-reportes.onrender.com/api/reportes/personas</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">401 Unauthorized</span>
-      <span class="ms">164 ms</span><span class="tok">sin token</span></div>
+      <span class="ms">162 ms</span><span class="tok">sin token</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>{
@@ -42,7 +42,7 @@
     <div class="fila"><span class="nombre">Reporte con token inválido (401)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-reportes.onrender.com/api/reportes/personas</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">401 Unauthorized</span>
-      <span class="ms">158 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">140 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>{

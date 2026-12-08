@@ -14,24 +14,24 @@
   table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe3ea} td,th{padding:6px 10px;border-bottom:1px solid #eceff4;text-align:left;font-size:13px}
   th{background:#eef1f6} .tot{display:flex;gap:14px;margin-bottom:16px} .tot div{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:10px 16px}
   .tot b{display:block;font-size:22px}</style></head>
-<body><h1>06 Teléfonos (TELEFONO)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 10:58 p. m.</div>
+<body><h1>06 Teléfonos (TELEFONO)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 11:16 p. m.</div>
   <div class="card">
     <div class="fila"><span class="nombre">Crear teléfono</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">201 Created</span>
-      <span class="ms">191 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">168 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;numero&quot;: &quot;+573001234567&quot;,
   &quot;tipo&quot;: &quot;Celular&quot;,
-  &quot;usuarioId&quot;: 6
+  &quot;usuarioId&quot;: 7
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 8,
+  &quot;id&quot;: 9,
   &quot;numero&quot;: &quot;+573001234567&quot;,
   &quot;tipo&quot;: &quot;Celular&quot;,
   &quot;activo&quot;: true,
-  &quot;usuarioId&quot;: 6
+  &quot;usuarioId&quot;: 7
 }</pre>
     <ul><li class="ok">✔ Responde 201</li><li class="ok">✔ Responde JSON</li></ul>
   </div>
@@ -39,11 +39,11 @@
     <div class="fila"><span class="nombre">Teléfono repetido para la misma persona (409)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">409 Conflict</span>
-      <span class="ms">156 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">178 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;numero&quot;: &quot;+573001234567&quot;,
   &quot;tipo&quot;: &quot;Fijo&quot;,
-  &quot;usuarioId&quot;: 6
+  &quot;usuarioId&quot;: 7
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
@@ -56,11 +56,11 @@
     <div class="fila"><span class="nombre">Teléfono con tipo y número inválidos (400)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">400 Bad Request</span>
-      <span class="ms">151 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">146 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;numero&quot;: &quot;12ab&quot;,
   &quot;tipo&quot;: &quot;Satelital&quot;,
-  &quot;usuarioId&quot;: 6
+  &quot;usuarioId&quot;: 7
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
@@ -82,7 +82,7 @@
     <div class="fila"><span class="nombre">Teléfono de persona inexistente (400)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">400 Bad Request</span>
-      <span class="ms">161 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">157 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;numero&quot;: &quot;3009998877&quot;,
   &quot;tipo&quot;: &quot;Celular&quot;,
@@ -94,7 +94,7 @@
   &quot;detalles&quot;: [
     {
       &quot;campo&quot;: &quot;usuarioId&quot;,
-      &quot;mensaje&quot;: &quot;no corresponde a una persona registrada&quot;
+      &quot;mensaje&quot;: &quot;no corresponde a un registro existente&quot;
     }
   ]
 }</pre>
@@ -102,38 +102,38 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Teléfonos de la persona</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos/usuario/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos/usuario/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">157 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">172 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>[
   {
-    &quot;id&quot;: 8,
+    &quot;id&quot;: 9,
     &quot;numero&quot;: &quot;+573001234567&quot;,
     &quot;tipo&quot;: &quot;Celular&quot;,
     &quot;activo&quot;: true,
-    &quot;usuarioId&quot;: 6
+    &quot;usuarioId&quot;: 7
   }
 ]</pre>
     <ul><li class="ok">✔ Responde 200</li><li class="ok">✔ Responde JSON</li><li class="ok">✔ Trae el teléfono creado</li></ul>
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Editar teléfono (desactivar)</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos/8</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/telefonos/9</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">195 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">202 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;tipo&quot;: &quot;Trabajo&quot;,
   &quot;activo&quot;: false
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 8,
+  &quot;id&quot;: 9,
   &quot;numero&quot;: &quot;+573001234567&quot;,
   &quot;tipo&quot;: &quot;Trabajo&quot;,
   &quot;activo&quot;: false,
-  &quot;usuarioId&quot;: 6
+  &quot;usuarioId&quot;: 7
 }</pre>
     <ul><li class="ok">✔ Responde 200</li><li class="ok">✔ Responde JSON</li></ul>
   </div></body></html>

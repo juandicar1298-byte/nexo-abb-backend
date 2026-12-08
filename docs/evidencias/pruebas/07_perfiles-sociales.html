@@ -14,22 +14,22 @@
   table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe3ea} td,th{padding:6px 10px;border-bottom:1px solid #eceff4;text-align:left;font-size:13px}
   th{background:#eef1f6} .tot{display:flex;gap:14px;margin-bottom:16px} .tot div{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:10px 16px}
   .tot b{display:block;font-size:22px}</style></head>
-<body><h1>07 Perfiles sociales (PERFIL_SOCIAL)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 10:58 p. m.</div>
+<body><h1>07 Perfiles sociales (PERFIL_SOCIAL)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 11:16 p. m.</div>
   <div class="card">
     <div class="fila"><span class="nombre">Crear perfil social</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">201 Created</span>
-      <span class="ms">179 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">174 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
-  &quot;redSocialId&quot;: 6,
-  &quot;usuarioId&quot;: 6,
+  &quot;redSocialId&quot;: 7,
+  &quot;usuarioId&quot;: 7,
   &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/prueba.postman&quot;
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;redSocialId&quot;: 6,
-  &quot;usuarioId&quot;: 6,
-  &quot;redSocial&quot;: &quot;RedDemo 1796702310&quot;,
+  &quot;redSocialId&quot;: 7,
+  &quot;usuarioId&quot;: 7,
+  &quot;redSocial&quot;: &quot;RedDemo 1796703409&quot;,
   &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/prueba.postman&quot;
 }</pre>
     <ul><li class="ok">✔ Responde 201</li><li class="ok">✔ Responde JSON</li></ul>
@@ -38,10 +38,10 @@
     <div class="fila"><span class="nombre">Perfil duplicado (409)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">409 Conflict</span>
-      <span class="ms">188 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">183 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
-  &quot;redSocialId&quot;: 6,
-  &quot;usuarioId&quot;: 6,
+  &quot;redSocialId&quot;: 7,
+  &quot;usuarioId&quot;: 7,
   &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/otro&quot;
 }</pre>
     
@@ -55,10 +55,10 @@
     <div class="fila"><span class="nombre">Perfil con red inexistente (400)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">400 Bad Request</span>
-      <span class="ms">178 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">175 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;redSocialId&quot;: 999999,
-  &quot;usuarioId&quot;: 6,
+  &quot;usuarioId&quot;: 7,
   &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/x&quot;
 }</pre>
     
@@ -67,7 +67,7 @@
   &quot;detalles&quot;: [
     {
       &quot;campo&quot;: &quot;redSocialId&quot;,
-      &quot;mensaje&quot;: &quot;no corresponde a una red social registrada&quot;
+      &quot;mensaje&quot;: &quot;no corresponde a un registro existente&quot;
     }
   ]
 }</pre>
@@ -75,16 +75,16 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Perfiles de la persona</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales/usuario/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales/usuario/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">175 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">152 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>[
   {
-    &quot;redSocialId&quot;: 6,
-    &quot;usuarioId&quot;: 6,
-    &quot;redSocial&quot;: &quot;RedDemo 1796702310&quot;,
+    &quot;redSocialId&quot;: 7,
+    &quot;usuarioId&quot;: 7,
+    &quot;redSocial&quot;: &quot;RedDemo 1796703409&quot;,
     &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/prueba.postman&quot;
   }
 ]</pre>
@@ -92,26 +92,26 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Editar perfil social</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales/6/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/perfiles-sociales/7/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">177 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">181 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/prueba.editada&quot;
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;redSocialId&quot;: 6,
-  &quot;usuarioId&quot;: 6,
-  &quot;redSocial&quot;: &quot;RedDemo 1796702310&quot;,
+  &quot;redSocialId&quot;: 7,
+  &quot;usuarioId&quot;: 7,
+  &quot;redSocial&quot;: &quot;RedDemo 1796703409&quot;,
   &quot;urlPerfil&quot;: &quot;https://red-demo.example.com/prueba.editada&quot;
 }</pre>
     <ul><li class="ok">✔ Responde 200</li><li class="ok">✔ Responde JSON</li></ul>
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Borrar red social con perfiles (409)</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m DELETE">DELETE</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m DELETE">DELETE</span><span class="u">https://nexo-abb-gestion.onrender.com/api/redes-sociales/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">409 Conflict</span>
-      <span class="ms">164 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">149 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>{

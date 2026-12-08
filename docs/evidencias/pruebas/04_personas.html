@@ -14,12 +14,12 @@
   table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe3ea} td,th{padding:6px 10px;border-bottom:1px solid #eceff4;text-align:left;font-size:13px}
   th{background:#eef1f6} .tot{display:flex;gap:14px;margin-bottom:16px} .tot div{background:#fff;border:1px solid #dfe3ea;border-radius:10px;padding:10px 16px}
   .tot b{display:block;font-size:22px}</style></head>
-<body><h1>04 Personas (USUARIO)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 10:58 p. m.</div>
+<body><h1>04 Personas (USUARIO)</h1><div class="sub">Colección Postman ejecutada con newman contra los servicios desplegados en Render · 7 de diciembre de 2026 a las 11:16 p. m.</div>
   <div class="card">
     <div class="fila"><span class="nombre">Crear persona</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">201 Created</span>
-      <span class="ms">392 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">489 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;nombre&quot;: &quot;Prueba&quot;,
   &quot;apellido&quot;: &quot;Postman Demo&quot;,
@@ -28,7 +28,7 @@
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 6,
+  &quot;id&quot;: 7,
   &quot;nombre&quot;: &quot;Prueba&quot;,
   &quot;apellido&quot;: &quot;Postman Demo&quot;,
   &quot;nombreCompleto&quot;: &quot;Prueba Postman Demo&quot;,
@@ -42,7 +42,7 @@
     <div class="fila"><span class="nombre">Crear persona con datos inválidos (400)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m POST">POST</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">400 Bad Request</span>
-      <span class="ms">169 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">168 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;nombre&quot;: &quot;&quot;,
   &quot;apellido&quot;: &quot;X&quot;,
@@ -73,7 +73,7 @@
     <div class="fila"><span class="nombre">Listar personas activas</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">161 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">482 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>[
@@ -105,7 +105,7 @@
     <div class="fila"><span class="nombre">Personas completas (con teléfonos y perfiles)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/completo</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">251 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">235 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>[
@@ -135,13 +135,13 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Obtener persona por id</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">167 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">151 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 6,
+  &quot;id&quot;: 7,
   &quot;nombre&quot;: &quot;Prueba&quot;,
   &quot;apellido&quot;: &quot;Postman Demo&quot;,
   &quot;nombreCompleto&quot;: &quot;Prueba Postman Demo&quot;,
@@ -155,15 +155,15 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Editar persona (parcial)</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c2">200 OK</span>
-      <span class="ms">170 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">169 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{
   &quot;ciudad&quot;: &quot;Manizales&quot;
 }</pre>
     
     <div class="lbl">Respuesta</div><pre>{
-  &quot;id&quot;: 6,
+  &quot;id&quot;: 7,
   &quot;nombre&quot;: &quot;Prueba&quot;,
   &quot;apellido&quot;: &quot;Postman Demo&quot;,
   &quot;nombreCompleto&quot;: &quot;Prueba Postman Demo&quot;,
@@ -175,9 +175,9 @@
   </div>
   <div class="card">
     <div class="fila"><span class="nombre">Editar persona sin campos (400)</span></div>
-    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/6</span></div>
+    <div class="fila" style="margin-top:6px"><span class="m PUT">PUT</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/7</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">400 Bad Request</span>
-      <span class="ms">463 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">148 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     <div class="lbl">Cuerpo enviado</div><pre>{}</pre>
     
     <div class="lbl">Respuesta</div><pre>{
@@ -207,7 +207,7 @@
     <div class="fila"><span class="nombre">Persona inexistente (404)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios/999999</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">404 Not Found</span>
-      <span class="ms">170 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
+      <span class="ms">169 ms</span><span class="tok">Authorization: Bearer eyJ… (oculto)</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>{
@@ -238,7 +238,7 @@
     <div class="fila"><span class="nombre">Listar personas sin token (401)</span></div>
     <div class="fila" style="margin-top:6px"><span class="m GET">GET</span><span class="u">https://nexo-abb-gestion.onrender.com/api/usuarios</span></div>
     <div class="fila" style="margin-top:6px"><span class="cod c4">401 Unauthorized</span>
-      <span class="ms">149 ms</span><span class="tok">sin token</span></div>
+      <span class="ms">148 ms</span><span class="tok">sin token</span></div>
     
     
     <div class="lbl">Respuesta</div><pre>{
