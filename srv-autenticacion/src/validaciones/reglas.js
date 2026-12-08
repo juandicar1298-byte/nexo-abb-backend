@@ -1,6 +1,6 @@
 'use strict';
 
-const { ErrorHttp, http } = require('./errores');
+const { ErrorHttp, http } = require('../utils/errores');
 
 const vacio = (v) => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
 const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

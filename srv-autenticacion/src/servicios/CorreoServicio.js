@@ -1,14 +1,13 @@
 'use strict';
 
-const config = require('./config');
-const { http } = require('./errores');
-
-const API = 'https://api.emailjs.com/api/v1.0/email/send';
+const emailjs = require('@emailjs/nodejs');
+const config = require('../config/config');
+const { http } = require('../utils/errores');
 
 const configurado = () => Object.values(config.emailjs).every(Boolean);
 
 /**
- * Envía el código de verificación con la API REST de EmailJS.
+ * Envía el código de verificación desde el backend con el paquete @emailjs/nodejs.
  * La plantilla de EmailJS usa: to_email, to_name, codigo, minutos y app_nombre.
  * En EmailJS > Account > Security > API Settings debe estar elegido "Server-side" (o "Hybrid").
  */
@@ -22,26 +21,16 @@ async function enviarCodigo({ correo, nombre, codigo, minutos }) {
     throw http.noDisponible('El envío de correos no está configurado en el servidor');
   }
   const { serviceId, templateId, publicKey, privateKey } = config.emailjs;
-  let respuesta;
   try {
-    respuesta = await fetch(API, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        service_id: serviceId,
-        template_id: templateId,
-        user_id: publicKey,
-        accessToken: privateKey,
-        template_params: { to_email: correo, to_name: nombre, codigo, minutos: String(minutos), app_nombre: 'Gestión de Personal' },
-      }),
-      signal: AbortSignal.timeout(15000),
-    });
+    await emailjs.send(
+      serviceId,
+      templateId,
+      { to_email: correo, to_name: nombre, codigo, minutos: String(minutos), app_nombre: 'Gestión de Personal' },
+      { publicKey, privateKey },
+    );
   } catch (error) {
-    console.error('[correo] EmailJS no respondió:', error.message);
-    throw http.externo('No se pudo enviar el correo de verificación. Solicita el reenvío en unos minutos');
-  }
-  if (!respuesta.ok) {
-    console.error('[correo] EmailJS respondió', respuesta.status, (await respuesta.text().catch(() => '')).slice(0, 200));
+    // EmailJSResponseStatus trae status y text; el detalle queda solo en el log del servidor
+    console.error('[correo] EmailJS no envió el correo:', error?.status ?? '', error?.text ?? error?.message ?? error);
     throw http.externo('No se pudo enviar el correo de verificación. Solicita el reenvío en unos minutos');
   }
 }
