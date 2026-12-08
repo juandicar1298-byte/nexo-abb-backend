@@ -1,7 +1,7 @@
 'use strict';
 
 require('dotenv').config();
-const config = require('./config');
+const config = require('./config/config');
 
 try {
   config.comprobar();
@@ -10,9 +10,9 @@ try {
   process.exit(1);
 }
 
-const sql = require('./db');
+const BaseDatos = require('./config/baseDatos');
 const crearApp = require('./app');
-const { configurado: correoListo } = require('./correo');
+const { configurado: correoListo } = require('./servicios/CorreoServicio');
 
 const servidor = crearApp().listen(config.puerto, () => {
   console.log(`[${config.servicio}] escuchando en el puerto ${config.puerto}`);
@@ -22,7 +22,7 @@ const servidor = crearApp().listen(config.puerto, () => {
 
 function apagar(senal) {
   console.log(`[${config.servicio}] ${senal}: cerrando`);
-  servidor.close(() => sql.end({ timeout: 5 }).finally(() => process.exit(0)));
+  servidor.close(() => BaseDatos.cerrar().finally(() => process.exit(0)));
   setTimeout(() => process.exit(0), 10000).unref();
 }
 process.on('SIGTERM', apagar);
