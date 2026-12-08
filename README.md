@@ -193,19 +193,49 @@ Todas las respuestas son JSON (salvo el PDF). Los errores siempre tienen la form
 
 **Paquete del PDF:** [`pdfkit`](https://pdfkit.org), que se instala con `npm install pdfkit`.
 
-- El PDF se genera en memoria y se envía directamente, sin guardar archivos en el servidor.
+- El PDF lo dibuja `pdf/GeneradorPdfPersonal.js`; se genera en memoria y se envía directamente, sin guardar archivos en el servidor.
 - Si gestión falla, responde un JSON de error, nunca un PDF a medias.
 - Hay un ejemplo generado por el sistema desplegado en [docs/reporte_ejemplo.pdf](docs/reporte_ejemplo.pdf).
+
+## Arquitectura por capas
+
+Los tres servicios usan la misma organización. Cada capa tiene una sola responsabilidad:
+
+```text
+src/
+├── index.js         arranque: valida variables, levanta el servidor y cierra la conexión al apagar
+├── app.js           Express: CORS, JSON, rutas y manejo de errores
+├── config/          variables de entorno (config.js) y conexión única a PostgreSQL (baseDatos.js)
+├── rutas/           URL + método HTTP → controlador
+├── middleware/      JWT (autenticacion.js) y errores (errores.js)
+├── controladores/   leen y validan la petición, llaman al servicio y responden (sin SQL)
+├── servicios/       reglas de negocio y orquestación
+├── repositorios/    todo el SQL, siempre con parámetros
+├── modelos/         clases de dominio con campos privados (#) que no conocen req ni res
+├── validaciones/    reglas reutilizables (correo, contraseña, fechas, URL, ids)
+└── utils/           errores HTTP y utilidades (cripto, fechas)
+```
+
+| Servicio | Capas y archivos propios |
+|---|---|
+| srv-autenticacion | `estrategias/` (correo, Google y Facebook), `eventos/` (publicador de eventos), modelos `Cuenta` y `PerfilExterno`, 5 repositorios y 6 servicios (`Cuenta`, `Verificacion`, `Sesion`, `OAuth`, `Vinculacion`, `Correo`) |
+| srv-gestion | modelos `Persona`, `Telefono`, `RedSocial` y `PerfilSocial`, un repositorio, un servicio y un controlador por recurso |
+| srv-reportes | `clientes/` (cliente HTTP de gestión y sus decoradores), `pdf/GeneradorPdfPersonal.js`, modelo `FichaPersona` y `servicios/ServicioReportes.js`. No tiene repositorios porque no tiene base propia |
+
+El correo de verificación se envía con el paquete **`@emailjs/nodejs`** (`npm install @emailjs/nodejs`).
 
 ## Patrones de diseño
 
 | Patrón | Servicio y archivo | Problema que resuelve | Justificación |
 |---|---|---|---|
-| Strategy | srv-autenticacion · `src/oauth.js` (objeto `proveedores`) | Google y Facebook tienen URLs, parámetros y APIs de perfil distintos | Cada proveedor implementa la misma interfaz (`listo()`, `url(state)`, `perfil(code)`). El flujo `iniciar` y `callback` elige la estrategia por nombre y no cambia al agregar un proveedor. |
-| Adapter | srv-autenticacion · `src/oauth.js` (`perfil()` de cada proveedor) | Google entrega `sub, email, email_verified` y Facebook entrega `id, name, email` | Cada adaptador convierte la respuesta en un mismo formato `{ id, correo, nombre, correoVerificado }`, así la creación o vinculación de cuentas es una sola. |
-| Repository | srv-autenticacion · `src/datos.js` | El SQL mezclado con la lógica de registro, verificación y OAuth | `cuentas`, `codigos`, `identidades`, etc. agrupan todo el SQL con parámetros. `cuentas.js` y `oauth.js` no escriben SQL. |
-| Singleton | los tres · `src/db.js` y `src/config.js` | Abrir varias conexiones o leer variables en cada petición | Node guarda el módulo en caché: hay un solo pool de `postgres` por servicio (compatible con el pooler de Supabase) y una sola configuración validada al arrancar. |
-| Retry con timeout | srv-reportes · `src/gestion.js` | En Render gratis, srv-gestion puede estar dormido y responder 502, 503 o 504 durante cerca de 1 minuto | Reintenta con espera creciente y `AbortSignal.timeout`. Si no lo logra, responde 503 con un mensaje claro en lugar de colgarse. |
+| Strategy | srv-autenticacion · `estrategias/EstrategiaIngreso.js`, `EstrategiaCorreo.js`, `EstrategiaOAuth.js`, `EstrategiaGoogle.js`, `EstrategiaFacebook.js` | Tres formas de iniciar sesión con pasos distintos que deben terminar en el mismo JWT | Todas implementan `autenticar(datos) → Cuenta`. `SesionServicio` no sabe qué método se usa: pide la estrategia y firma el JWT de la cuenta que recibe. |
+| Factory Method | srv-autenticacion · `estrategias/fabricaEstrategias.js` | Crear la estrategia correcta según el método pedido, y las rutas OAuth de cada proveedor | `fabrica.crear('google')` devuelve la estrategia. Agregar un proveedor es una línea en la fábrica; las rutas se generan desde `proveedoresOAuth`. |
+| Adapter | srv-autenticacion · `estrategias/adaptadoresPerfil.js` y `modelos/PerfilExterno.js` | Google entrega `sub, email, email_verified` y Facebook entrega `id, name, email` | `desdeGoogle()` y `desdeFacebook()` convierten cada respuesta en un `PerfilExterno`, el único formato que conoce `VinculacionServicio`. |
+| Observer | srv-autenticacion · `eventos/PublicadorEventos.js` y `eventos/suscripciones.js` | Enviar el correo sin acoplar el registro con EmailJS, y sin que un fallo del correo tumbe el registro | `VerificacionServicio` publica `verificacion.solicitada`. El oyente suscrito envía el correo con `@emailjs/nodejs`. `publicar()` informa si algún oyente falló, sin lanzar el error. |
+| Repository | srv-autenticacion y srv-gestion · `repositorios/*.js` | Que los controladores y servicios no tengan SQL | Cada repositorio agrupa las consultas de una tabla con parámetros (`` sql`...${valor}` ``) y devuelve modelos (`Cuenta`, `Persona`, ...). |
+| Singleton | srv-autenticacion y srv-gestion · `config/baseDatos.js` (clase `BaseDatos`) | Abrir varios pools de conexión y superar el límite del pooler de Supabase | `BaseDatos.obtener()` crea el pool una sola vez (campo estático privado `#instancia`) y todos los repositorios lo comparten. `BaseDatos.cerrar()` lo cierra al apagar. |
+| Facade | srv-reportes · `servicios/ServicioReportes.js` (`generarReporte`) | Generar el reporte implica pedir datos a gestión, convertirlos, calcular totales y dibujar el PDF | El controlador llama solo a `generarReporte({ token, solicitante })`, que coordina el cliente, el modelo `FichaPersona` y `GeneradorPdfPersonal`. |
+| Decorator | srv-reportes · `clientes/decoradores.js` (`conReintentos`, `conTiempos`) | En Render gratis, gestión puede estar dormido (502, 503, 504 o tiempo agotado) | Envuelve `ClienteGestion` sin modificarlo: agrega reintentos con espera creciente y registro de tiempos. Si no lo logra, responde 503 claro. |
 
 ## Seguridad
 
