@@ -1,0 +1,17 @@
+# Evidencias
+
+Capturas sin secretos visibles: contraseñas, tokens y claves están ocultos, y el correo de la cuenta de prueba aparece enmascarado.
+
+| # | Evidencia | Archivo |
+|---|---|---|
+| 1 | Despliegue de cada servicio en Render con su rama | `01_render_autenticacion.png`, `01_render_gestion.png`, `01_render_reportes.png` |
+| 2 | Registro y correo de verificación recibido | `02_registro.png`, `02_correo_verificacion.png` |
+| 3 | Ingreso con Google | `03_google.png` |
+| 4 | Ingreso con Facebook | No aplica: Facebook no está configurado en este despliegue (ver README) |
+| 5 | Una operación de cada recurso (personas, teléfonos, redes, perfiles) | `pruebas/04_personas.png`, `pruebas/05_redes-sociales.png`, `pruebas/06_telefonos.png`, `pruebas/07_perfiles-sociales.png` |
+| 6 | Errores controlados (400, 401, 403, 404, 409) | `pruebas/01_autenticacion.png`, y los casos de error de cada recurso |
+| 7 | Reporte descargado | `pruebas/08_reporte-pdf.png`, `08_reporte_pdf.png` y `../reporte_ejemplo.pdf` |
+| — | Resumen de la ejecución de la colección Postman (newman) | `pruebas/00_resumen.png` |
+
+Las capturas de `pruebas/` salen de `postman/ejecutar-pruebas.ps1`. Ese script corre la colección contra Render
+y escribe una página HTML por carpeta; cada página se convierte en PNG.
