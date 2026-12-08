@@ -34,6 +34,23 @@ try {
     catch { Write-Host "  no responde: $u" -ForegroundColor Yellow }
   }
 
+  Write-Host "`nComprobando el login de la cuenta de prueba..." -ForegroundColor Cyan
+  $cuerpo = @{ correo = $Correo; password = $password } | ConvertTo-Json
+  try {
+    $sesion = Invoke-RestMethod -Method Post -Uri "$AuthUrl/api/auth/login" -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($cuerpo))
+  } catch {
+    $estado = 0; try { $estado = [int]$_.Exception.Response.StatusCode } catch {}
+    if ($estado -eq 401) {
+      Write-Host "  401: correo o contraseña incorrectos. Si la cuenta se creó con Google no tiene contraseña:" -ForegroundColor Red
+      Write-Host "  registra una cuenta con correo y contraseña (POST /api/auth/registro o la app) y verifícala." -ForegroundColor Red
+    } elseif ($estado -eq 403) {
+      Write-Host "  403: la cuenta no está verificada. Verifícala con el código que llegó al correo." -ForegroundColor Red
+    } else { Write-Host "  No se pudo iniciar sesión: $($_.Exception.Message)" -ForegroundColor Red }
+    Write-Host "  No se ejecutaron las pruebas." -ForegroundColor Red
+    return
+  }
+  Write-Host "  login correcto"
+
   $valores = @(
     @{ key = 'authUrl'; value = $AuthUrl }, @{ key = 'gestionUrl'; value = $GestionUrl },
     @{ key = 'reportesUrl'; value = $ReportesUrl }, @{ key = 'correo'; value = $Correo },
@@ -50,8 +67,6 @@ try {
   node postman/evidencias.mjs $resultado docs/evidencias/pruebas $Correo
 
   Write-Host "`nDescargando el reporte PDF del sistema desplegado..." -ForegroundColor Cyan
-  $cuerpo = @{ correo = $Correo; password = $password } | ConvertTo-Json
-  $sesion = Invoke-RestMethod -Method Post -Uri "$AuthUrl/api/auth/login" -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($cuerpo))
   New-Item -ItemType Directory -Force docs | Out-Null
   Invoke-WebRequest -Uri "$ReportesUrl/api/reportes/personas" -Headers @{ Authorization = "Bearer $($sesion.token)" } -OutFile docs/reporte_ejemplo.pdf -TimeoutSec 180 -UseBasicParsing
   Write-Host "  guardado: docs/reporte_ejemplo.pdf"
