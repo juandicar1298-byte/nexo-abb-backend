@@ -1,6 +1,6 @@
 # Blueprint de Render: crea los 3 microservicios en tu cuenta.
-# Render > New > Blueprint > elige este repositorio.
-# Los valores con "sync: false" los escribes tú en Render al crear el Blueprint.
+# Cada servicio se despliega desde SU rama (srv-autenticacion, srv-gestion, srv-reportes),
+# donde package.json está en la raíz. Los valores con "sync: false" se escriben en Render.
 
 envVarGroups:
   - name: nexo-abb-compartido
@@ -21,7 +21,7 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: srv-autenticacion
+    branch: srv-autenticacion
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
@@ -53,7 +53,7 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: srv-gestion
+    branch: srv-gestion
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
@@ -68,7 +68,7 @@ services:
     runtime: node
     plan: free
     region: oregon
-    rootDir: srv-reportes
+    branch: srv-reportes
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /
