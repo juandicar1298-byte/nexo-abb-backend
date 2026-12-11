@@ -34,7 +34,7 @@ const config = {
     // Otras direcciones de regreso que la app puede pedir con ?retorno= (p. ej. la versión web en tu PC).
     // Solo estas: así el código de un solo uso nunca se entrega a una página ajena.
     retornosPermitidos: (process.env.OAUTH_RETORNOS_PERMITIDOS
-      || 'http://localhost:8081/auth,http://127.0.0.1:8081/auth,http://localhost:19006/auth')
+      || 'http://localhost:8081/auth,http://127.0.0.1:8081/auth,http://localhost:19006/auth,miapp://auth')
       .split(',').map((u) => u.trim()).filter(Boolean),
     minutosEstado: 10,
     minutosCodigo: 5,

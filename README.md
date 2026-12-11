@@ -112,7 +112,7 @@ Detalle paso a paso en [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
 | autenticación | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud → Credenciales → ID de cliente OAuth (Web). |
 | autenticación | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Opcionales: Facebook no está configurado en este despliegue. |
 | autenticación | `APP_REDIRECT_URL` | Adónde vuelve el navegador después de Google, con `?codigo=` o `?error=`. |
-| autenticación | `OAUTH_RETORNOS_PERMITIDOS` | Lista de direcciones `?retorno=` aceptadas para la versión web (localhost:8081). |
+| autenticación | `OAUTH_RETORNOS_PERMITIDOS` | Lista de direcciones `?retorno=` aceptadas: la versión web (`localhost:8081`) y el APK (`miapp://auth`). |
 | reportes | `GESTION_URL` | Dirección pública de srv-gestion. |
 | reportes | `GESTION_TIMEOUT_MS`, `GESTION_REINTENTOS` | Tiempo de espera y reintentos para despertar a gestión. |
 
@@ -127,6 +127,7 @@ Detalle paso a paso en [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
   - Para probar desde el navegador o Postman: `https://nexo-abb-autenticacion.onrender.com/api/auth/oauth/resultado`. Muestra el código de un solo uso para canjearlo en `POST /api/auth/oauth/token`.
   - Para la app: el enlace profundo de Expo, `exps://kwshy94-dieguito_99-8081.exp.direct/--/auth`.
   - La versión web de la app envía `?retorno=http://localhost:8081/auth`, permitido por `OAUTH_RETORNOS_PERMITIDOS`.
+  - El APK instalado envía `?retorno=miapp://auth` (también permitido); Expo Go sigue usando `APP_REDIRECT_URL`.
 
 **Facebook:** el proveedor está implementado (`/api/auth/facebook`), pero este despliegue **no tiene credenciales de Facebook**. Sin `FACEBOOK_APP_ID` y `FACEBOOK_APP_SECRET`, la ruta responde un error controlado (503 «no está configurado»). Si se configura, la URI de retorno es `https://nexo-abb-autenticacion.onrender.com/api/auth/facebook/callback`.
 
